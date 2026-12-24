@@ -1,0 +1,138 @@
+# From a private audit to a public record
+
+The author has the final say on which findings and corrections appear. Declining either one keeps both private. The full set of main claims still determines the grades. Keep everything local until each paper, the scope and each disclosure have been reviewed. This skill never publishes, creates accounts, sends files or contacts anyone.
+
+## Make the evidence easy to check
+
+1. Prepare a separate export from allowed fields. State the selection rule, included papers, omitted or restricted items, date, version and what work was done by AI, the author and independent reviewers. Use the same scores as the private assessment. If some papers cannot be shown, identify the public subset without disclosing protected details. Do not imply a full collection.
+2. For each consequential issue, provide a stable location, printed result, corrected or reconstructed result, uncertainty, reasoning, the consequence for belief and reuse, a dated history, and one numbered check or command. Say when only an authorized analyst can repeat it. Include a route to raise a specific concern. Acknowledge contributors with consent and correct the audit when warranted.
+3. Verify the actual export, HTML source, metadata, image, alt text and extracted package. Inspect for participant identifiers, including persistent pseudonyms, free text, credentials, hidden files, paths, sensitive logs, private correspondence and disallowed inputs. A previously public file still needs inspection. Retain private logs locally.
+4. For a reusable public toolkit, separate generic code and fictional examples from all personal audit records. Verify attribution, redistribution permissions, setup, a clean demonstration and public links before recommending anyone copy it. Keep each author’s reports, errata and replication packages in their own workspace. No hosting decision is required. If the author later requests a public record, prepare a separately reviewed human-readable note and matching structured entries keyed by paper identifier, version, date and issue ID. Link from the paper’s page only after approval. Never export the private comparison files directly or promise that a search engine will find them.
+
+## Reuse
+
+Ask which original work the author wants others to reuse. One option is MIT for scripts the author controls and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the author’s original commentary. Apply that choice only with approval. Identify exceptions, including quotations, datasets, third-party code and artwork. Preserve prior licenses and credits.
+
+You may reproduce the Does It Hold Up? Venn diagram and Popular by Design logo in copies of the template and in the scorecards and dashboards it generates. The logos imply no endorsement. All other uses are reserved.
+
+## Sharing without GitHub
+
+You can keep the audit private. If you want to share it, a page on your own website gives readers one address to bookmark, even if the files move later.
+
+- **Website.** If the site serves HTML and JavaScript, place the reviewed folder on it and link to `index.html`. Keep the folder structure intact. Open the page as a visitor and test the results, errata and downloads.
+- **ZIP.** If the site only accepts attachments, put the scorecard image and a link to the ZIP on a page. Readers can extract the ZIP and open `index.html` offline. Test the extracted copy in a new folder.
+
+For either option, start with an empty folder. Copy the approved `index.html`, `scorecard.png`, reports, permitted paper materials and any other linked files. Check every link, including those in reports and Markdown. Exclude `Internal/`, version history, private answers and restricted data. A single HTML file can display the scorecard and claims, but it does not contain the linked files.
+
+## Local scorecard
+
+From the skill folder run `python -B scripts/dashboard.py card.json links.json folder`. For author-reviewed papers, prepare empty report directories in the output folder. For papers without questionnaire decisions, provide the separately checked HTML reports. The builder writes a new `index.html` and `scorecard.png` with an embedded image description. It checks the stable paper IDs, frozen plans, returned evidence and exact main result points against [claims.json](scoring.md#worked-example) beside `links.json`. Earlier records stay in place. Choose a fresh destination when updating a dashboard.
+
+For the full questionnaire path see the [saved review example](../scripts/review_demo.py). The [simple example](../scripts/demo.py) illustrates the layout using fictional grades. For a new audit follow the reviewed example above. For a layout preview of an already checked extract, run `python -B scripts/render_card.py card.json preview.png`. This command reads no report or ledger. It accepts `--recent`, `--solo` and `--roomy`. Keep every eligible paper in the input, even when the author wants a shorter image.
+
+### Apply the saved review
+
+For each paper with a questionnaire, put its exact title, DOI and the following `review` object in its private `links.json` entry. Use a new report path such as `Audit/P001/index.html`. Use `Internal/ledger/author/index.html` for new reviews. When saved answers exist there, the builder stops if a reviewed paper lacks its map. The script reads older review paths relative to the ledger directory. Keep its `responses.json` beside the questionnaire. Never put either in the reader export.
+
+```json
+{
+  "review": {
+    "path": "author/index.html",
+    "revision": 3,
+    "items": {
+      "q1": [
+        "abstract.1",
+        "table1.a"
+      ],
+      "q2": [
+        "appendix.A"
+      ]
+    }
+  }
+}
+```
+
+Use the same `items` map that you supplied to `bind_review.py` before the author saw the questions. Use the decision revision from `read_review.py`. Map every review item to its occurrence IDs and cover every occurrence. Link each optional note to a question with `"item": "q1"`. An empty list is for a note with no corresponding occurrence. The builder checks the saved revision and the paper identity, then filters a copy of the evidence after scoring. If a finding or its edit is declined, every occurrence of that correction stays private. Unfinished proposals, qualifications and flagged automatic entries await resolution. The builder writes a separate evidence page and includes only the retained notes and corrections in the dashboard. Keep the full ledger and original answers unchanged.
+
+For each claim in a bound review, add `reason_items` beside `reasons`. List the source question IDs for each of the three explanations in order. For example, `"reason_items": [["q3"], ["q4"], ["q2"]]` links each reason to one question. Use an empty inner list only for an independent explanation that draws on no review item. If a source becomes private, the output omits that explanation and retains the grade. Map separate concerns without a printed location to a note so they do not hide unrelated findings.
+
+Read the claim summaries, explanations, image descriptions and attachments against the same decisions. The builder checks for copied passages and distinctive sentences, including common punctuation variants, across papers in the same questionnaire. It checks shared dashboard fields and text in errata and replication packages. Inspect paraphrases, short fragments, figures, binary attachments and linked files yourself. Remove indirect references to withheld issues. Retain the main claims, grades and limits on what was checked. Never imply the author approved an external pilot. Keep both the Does It Hold Up? and Popular by Design logos on every scorecard.
+
+### Start with an ORCID
+
+Run `python -B scripts/orcid_works.py ORCID works.json` with the public identifier. Match the person to an independent source and check the author list and paper version before looking for replication archives. A public work list may omit papers, include multiple versions or omit their data links. Trace repositories from the article, journal and author pages. Record the data DOI or repository revision, license and checksums. Keep inaccessible materials open. Never run downloaded code during discovery. Supply the verified identifier or its full https://orcid.org/ URL with the author name to link the header. Leaving the identifier out leaves a plain name.
+
+For an expressly requested private external test of selected results, set `review` to `external-pilot` and start `scope` with “External”. Document the selection and all omissions. This exception shows each selected paper with its real authorship and requires full report links even for joint studies. The selected results alone determine the displayed averages. Never present them as a grade for a whole paper or researcher. Keep simulated clicks out of author records and scores. Never turn on this exception for an ordinary self-audit.
+
+### Prepare the reviewed extract
+
+Build [card.json](../assets/example_card.json) from allowed fields only. The root contains a brief `scope`, ISO `date`, protocol `version` and `papers`. Optional fields are `author`, `orcid`, `materials_url` and `materials_name`. See the [optional materials link](#optional-materials-link). Begin the scope with "Fictional" or "External" for those exercises. The author line otherwise describes a good-faith AI self-audit. Document eligibility and limitations in the scope.
+
+Each paper needs its short `name`, `year` (four digits with an optional lowercase suffix), verified `authorship` of `solo` or `coauthored`, optional journal `abbrev`, and `claims`. Supply the same authorship in new ledgers. Confirm it separately before reusing an older one. A neutral ID can replace the name of an aggregate-only paper in the private extract. For each distinct main result give `code`, `main` set to true, and `points` in reproducibility, robustness and rigor order. Preserve unresolved judgments as null. See [the scoring rules](scoring.md) for legacy marks. Old `flag` and `finding` fields remain readable. Never paste a full private ledger into a card.
+
+For `links.json`, key each entry by the exact year, one space and short name. For coauthored work give just its stable `id`. Keep the coauthor evidence private. For solo work provide the ID, a relative HTML `report` inside the output folder, review `roles` and `claims` indexed by code. Each result needs a neutral, specific `name` and exactly three short `reasons` in score order. State the comparison and its consequence so the reader can follow without opening the study.
+
+```json
+{
+  "2024 Transit survey": {
+    "id": "Fictional example · transit survey",
+    "report": "evidence.html",
+    "roles": "Fictional example with illustrative judgments.",
+    "lead": "Which group was more likely to support transit?",
+    "intro": "The two groups differed by eight percentage points.",
+    "claims": {
+      "C1": {
+        "name": "The first group reported greater support for transit.",
+        "description": "An appendix caption put the gap at seven points. The table and both runs gave eight.",
+        "location": "Table 1 and the appendix caption",
+        "reasons": [
+          "The two sample shares differ by eight percentage points.",
+          "The gap remains positive with equal weights for the two areas.",
+          "This comparison describes the surveyed groups."
+        ]
+      }
+    }
+  }
+}
+```
+
+### Optional materials link
+
+If the author supplies a stable HTTPS address, set `materials_url` in `card.json` to their website, archive page or downloadable ZIP. Use the approved `author` name or set `materials_name` to their preferred short form. Preserve compound surnames and name order. Never guess a name from a URL. For example, a card with `"author": "María de la Cruz"` can use `"materials_name": "M. de la Cruz"` and `"materials_url": "https://example.edu/audit/"`.
+
+The dashboard and PNG show the same address. Only the name is bold. Without an author-supplied URL, omit the whole materials line in both. The builder checks the original address offline. Use a public domain name and no credentials, tokens, query or fragment. Never strip a query or fragment to make a link pass. Ask for a stable alternative or omit the line. Before sharing, open the link as a visitor and verify the destination and scope.
+
+### Scorecard content
+
+Use only the current author's approved details. The headline gives the number of fully replicated main claims out of all main claims in scope, the number of papers and any open claims. For a single claim, give its status directly. Group summary dots by replication status. In the dashboard, each dot under a solo paper title opens one claim. Use one title size throughout the list. Put the publication year under the journal abbreviation, retaining any bibliography suffix.
+
+Keep Fully replicated, Partially replicated and Not replicated in the legend. Add Open when needed. Use the same three questions in both formats.
+
+- **Reproducibility** Can the original estimates be recovered?
+- **Robustness** Is the result stable across analyses?
+- **Rigor** Do the conclusions follow?
+
+Place the three questions below the headline, followed by this sentence verbatim.
+
+> A result is considered to be fully replicated if it's reproducible, robust, and rigorous, scoring a B or better on each criterion.
+
+Group individual papers under **Solo-authored**. The chevron expands or collapses the list in the dashboard. Keep the replication dots and this grade key below the list in both formats.
+
+**A/A−** Holds up · **B** Some caveats · **C** Major caveats · **D** Partial support · **F** Little support
+
+### Paper pages
+
+- Start with the big picture. Use `lead` for the paper question, `intro` for a short answer and `setting` for essential context. Add `title`, `journal`, bare `doi` and paper-specific `scope` when verified. In the paper’s `links.json` entry, put `"handoff": "Papers/P001"` and `"package_kind": "original"` for a first release or `"package_kind": "updated"` for a revision beside `"report": "Audit/P001/index.html"` to link the [finished paper](package.md). Check the Markdown, PDF and replication README together. Only older records without a questionnaire may link an earlier ZIP. Reviewed packages require a verified export receipt. A short title opens this page. A separate publication link opens the DOI. Omit unverified links.
+- Write a neutral paraphrase first. Use the result's `description` to say exactly what is uncertain or wrong and how much it matters. Include a number in the main explanation when it changes the interpretation. Never require the author to rewrite every result. Use `location` for a page or exhibit, `quote` for a checked original passage and `estimates` for a table with `caption`, `columns`, `rows` and an optional `note` on units or uncertainty. The reader can download the displayed estimates as CSV. Do not include individual observations.
+- The builder groups confirmed corrections by issue from the checked record, flags the affected results and shows what changed below. Review these against the report and private errata. Add material questions or clarifications separately in an optional paper-level `notes` list. Each entry needs `title`, `location`, `body` and `codes` listing the affected main results. Use an empty list for a paper-wide note. Optional `more` expands on the evidence. Avoid duplicating automatic corrections. Keep incidental checks, coverage and authorized technical detail in the report.
+- Use one line for the three questions with vertical separators when space permits. Stack them on narrow screens. Use the same aligned columns on the paper and its results, with plain letters and bold Overall. The dot legend belongs on the scorecard. Individual result rows already name the outcome. Keep the explanations expandable.
+
+### Check the generated files
+
+The compact default lists all solo papers in reverse year order. Mixed collections show All papers and Solo-authored. Only solo papers have titles and details. Each paper has equal weight. The five most recent option affects the titles only. Use the separate display panel to choose scope and spacing, download HTML or PNG, or print the preview on one US Letter page. Check the preview if browser or printer overrides apply. When a single PNG would exceed 32,767 pixels in height, use the five-title export. The full list remains in the dashboard.
+
+Use ordinary local files, a separate report for each solo paper and a private folder without linked directories. Open every title, result, correction, report, package and published link. Verify the paper ID or title and version against the linked report and package. For reviewed papers the builder checks the current answers, questionnaire and every file in the linked folder against the private export receipt. It stops on missing or changed files. Review the wording and code yourself for paraphrases of withheld findings. Describe material verification limits under “What the audit covered” and in the report. Keep printed-location counts in the private ledger. The compact image summarizes result judgments only. Compare the letters, dot outcomes and image description with the evidence. Inspect the PNG and interactive version together. Include a package only if its contents and permissions have been reviewed. The toolkit link identifies the repository. Check its availability before sharing.
+
+**To exclude coauthored research**, open Display and downloads, choose **Solo only** and save HTML or PNG. A saved solo HTML file omits the combined summary and mixed downloads. The original file retains them. For a solo-only folder, prepare a fresh directory with empty folders for newly generated reports and copies of any separately reviewed solo reports and run `python -B scripts/dashboard.py card.json links.json folder --solo`. This checks the complete ledger before building the subset.
+
+Use scope text that remains accurate for either selection. Check shared wording and attachments separately. The five-title filter keeps the full list in saved HTML. Relative reports and packages still need their neighboring files. A small group can reveal a collaborator's result even when names are omitted. Review disclosure separately before sharing.

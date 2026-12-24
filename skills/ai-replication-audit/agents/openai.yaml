@@ -1,0 +1,4 @@
+interface:
+  display_name: "Does It Hold Up?"
+  short_description: "Audit main results in a linked scorecard and dashboard"
+  default_prompt: "Use $ai-replication-audit to audit my papers privately, starting with an inventory and audit plan."

@@ -1,0 +1,19 @@
+# Keep audit inputs and results outside this project.
+/My Audit/
+audit_output*/
+runs/
+*.dta
+*.sav
+*.rds
+*.RData
+*.csv
+*.xlsx
+*.zip
+*.pdf
+*.log
+.Rhistory
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

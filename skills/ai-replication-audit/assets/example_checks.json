@@ -1,0 +1,49 @@
+{
+  "paper": "Fictional example · transit survey",
+  "checks": [
+    {
+      "id": "abstract.1",
+      "status": "agrees",
+      "original": "8.0 percentage points",
+      "maintained": "8.0 percentage points",
+      "why": "The published value and an independent difference of means agree.",
+      "evidence": "Fictional inputs · 58.0% minus 50.0% = 8.0 percentage points",
+      "raw": {
+        "original": "8.000",
+        "maintained": "8.000",
+        "independent": "8.0"
+      }
+    },
+    {
+      "id": "table1.a",
+      "status": "agrees",
+      "original": "8.0 percentage points",
+      "maintained": "8.0 percentage points",
+      "why": "The published value and an independent difference of means agree.",
+      "evidence": "Fictional inputs · 58.0% minus 50.0% = 8.0 percentage points",
+      "raw": {
+        "original": "8.000",
+        "maintained": "8.000",
+        "independent": "8.0"
+      }
+    },
+    {
+      "id": "appendix.A",
+      "status": "correction",
+      "original": "8.0 percentage points",
+      "maintained": "8.0 percentage points",
+      "why": "The caption uses a previous value. The printed table and both runs agree.",
+      "evidence": "Fictional inputs · 58.0% minus 50.0% = 8.0 percentage points",
+      "issue": "E1",
+      "page_checked": true,
+      "belief": "The estimated increase remains eight percentage points.",
+      "reuse": "Use the estimate in Table 1 when extracting the effect from the appendix.",
+      "raw": {
+        "original": "8.000",
+        "maintained": "8.000",
+        "independent": "8.0"
+      }
+    }
+  ],
+  "plan_sha256": "cb8a2cf7ea0b28323f8bc525111d5ec6c5bc6afc7e2edd7c77484234b3862023"
+}

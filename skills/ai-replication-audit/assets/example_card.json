@@ -1,0 +1,23 @@
+{
+  "scope": "Fictional example",
+  "date": "2026-12-14",
+  "version": "0.1.0",
+  "papers": [
+    {
+      "year": "2024",
+      "name": "Transit survey",
+      "claims": [
+        {
+          "code": "C1",
+          "main": true,
+          "points": [
+            100,
+            100,
+            100
+          ]
+        }
+      ],
+      "authorship": "solo"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": "0.1.0",
+  "max_repairs_per_issue": 3,
+  "rules": {
+    "core": {
+      "when": "Every main claim",
+      "risk": "A prepared file can repeat a mistake in every model.",
+      "cases": {
+        "sample": "Rebuild eligibility, exclusions, denominators, joins and duplicates. Compare group counts and row membership.",
+        "definition": "Recompute the target from source inputs. Cover units, coding, boundaries, invalid, missing and default branches.",
+        "precision": "Rebuild uncertainty in substantive units using the design and dependence structure. Assess sensitivity to effects of plausible size."
+      }
+    },
+    "survey": {
+      "when": "Coded survey responses or survey weights",
+      "risk": "Skipped answers can become real categories or change the denominator.",
+      "cases": {
+        "missing": "Test valid, skipped, refused, blank and out-of-range codes against the questionnaire.",
+        "weights": "Rebuild weighted and eligible totals. Check sampling unit, strata, clusters and weight routing."
+      }
+    },
+    "scale": {
+      "when": "A composite index, spread or transformed measure",
+      "risk": "The item set, direction or denominator can differ across steps.",
+      "cases": {
+        "items": "Compare included items, direction and contributions to a hand-worked case with unequal inputs.",
+        "spread": "Independently recompute the complete and partial cases, item count, divisor and dispersion."
+      }
+    },
+    "window": {
+      "when": "Period totals, moving averages, lags or event windows",
+      "risk": "An index or lag can silently truncate the stated period.",
+      "cases": {
+        "positions": "Test a single signal before the window, in each eligible position in turn, after it and with no signal. Compare two vectors in that order.",
+        "gaps": "Test missing years, entity boundaries, unequal spacing and incomplete coverage. Check conditional branches and eligible units."
+      }
+    },
+    "regression": {
+      "when": "Any fitted regression or regression-based design",
+      "risk": "Reusing the same model object can hide a different fitted specification.",
+      "cases": {
+        "model": "Independently refit the target with the intended sample, weights, reference levels, controls and fixed effects.",
+        "dependence": "Verify the uncertainty calculation, independent unit count and sensitivity to plausible dependence."
+      }
+    },
+    "contrast": {
+      "when": "A claim that effects or estimates differ across groups, times, outcomes or conditions",
+      "risk": "Separate subgroup tests cannot establish a difference between groups.",
+      "cases": {
+        "direct": "Estimate the claimed contrast directly. Account for covariance, sampling design and shared observations.",
+        "power": "Compare a design-based sensitivity or detectable effect with the interval and an independently justified effect size. Record the basis."
+      }
+    },
+    "null": {
+      "when": "An assertion of little or no meaningful effect, change or difference",
+      "risk": "An interval can include both zero and important effects.",
+      "cases": {
+        "margin": "Compare the interval with an independent meaningful range in the same units. Show both extremes. If no defensible margin exists, leave equivalence open."
+      }
+    },
+    "experiment": {
+      "when": "Randomized assignment, including survey experiments",
+      "risk": "Assignment, delivered treatment and recorded labels may differ.",
+      "cases": {
+        "delivery": "Compare assignment, displayed wording and analysis labels by arm, task and version. Check empty cells.",
+        "loss": "Check assignment unit, compliance, exposure, attrition and post-treatment exclusions by arm."
+      }
+    },
+    "conjoint": {
+      "when": "Repeated attribute profiles, choices or ratings",
+      "risk": "A changed task or profile label can shift the target or silently omit observations.",
+      "cases": {
+        "tasks": "Count profiles, choices, omissions and attribute levels by task and respondent. Compare a common-wording subset with all tasks under a defensible mapping.",
+        "coding": "Reconstruct named contrasts under an alternative reference coding with respondent dependence preserved."
+      }
+    },
+    "panel": {
+      "when": "Repeated unit observations or comparisons across periods",
+      "risk": "Repeated units, treatment timing or changing composition can alter the estimate.",
+      "cases": {
+        "timing": "Rebuild the entity-time keys, ordering, leads, lags and comparison periods.",
+        "composition": "Hold the common sample fixed. Examine cohort composition, eligible controls and dependence."
+      }
+    },
+    "iv": {
+      "when": "Instrumental variables",
+      "risk": "A matching coefficient can still be uninformative under weak identification.",
+      "cases": {
+        "first": "Rebuild first stage and reduced form with the same instruments, controls, sample, weights and dependence.",
+        "weak": "Check strength and weak-identification robust inference suited to the design. Examine influence and discuss exclusion."
+      }
+    },
+    "simulation": {
+      "when": "Agent-based models, Monte Carlo experiments or simulated outcomes",
+      "risk": "A stored summary can agree while trajectories or event definitions differ.",
+      "cases": {
+        "state": "Check runtime, initialization, random generator, seeds and stopping rule. Compare trajectories and identify the earliest divergence or limit.",
+        "summary": "Recompute outcomes from event histories. Check zero-event cases, timing and denominators.",
+        "variation": "Compare replay with fresh streams. Report completed and failed runs, Monte Carlo uncertainty and the preplanned agreement criterion."
+      }
+    },
+    "custom": {
+      "when": "Any additional material feature missing from these rules",
+      "risk": "An uncovered design needs its own tests.",
+      "cases": {
+        "challenge": "Define the design-specific threat, independent target and negative case before estimation."
+      }
+    }
+  }
+}

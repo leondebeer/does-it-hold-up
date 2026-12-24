@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Does It Hold Up? · Author review</title>
+<script id="contract" type="application/json">@@contract@@</script>
+<style>@@css@@</style></head>
+<body><main>
+<header>@@brand@@<span>Private author review</span><time>@@date@@</time></header>
+<div class="reviewNav">
+<button data-do="home" class="text" id="homeBtn">← All papers</button>
+<button data-do="help" class="text">Guide</button>
+<button data-do="errata" class="text">Private errata</button>
+<button data-do="past" class="text" id="pastBtn" hidden>Earlier replies</button>
+<span id="saved" role="status"></span>
+<button data-do="answers" id="answerBtn">My answers <span id="count"></span></button>
+</div>
+<div id="warn" role="alert" hidden></div>
+<section id="landing" hidden>
+<h1 id="homeTitle" tabindex="-1"></h1>
+<p class="band introLine">Checks that hold up and automatically logged details need no answer. You can flag either for review. You have the final say on what appears. Decline either the finding or the correction to leave both out of the report. Your answers do not change the grades.</p>
+<div class="questions"><span><b>Reproducibility</b> · Can the estimates be recovered?</span><span><b>Robustness</b> · Do the results hold across analyses?</span><span><b>Rigor</b> · Do the conclusions follow?</span></div>
+<section class="chart" aria-label="Papers and progress">
+<div class="chartRow chartHead"><h2>Papers</h2><span>Claims</span><span>Decisions made</span></div>
+<div id="catalog"></div>
+</section>
+<section id="claimDeck" aria-label="Claims in the selected paper"></section>
+</section>
+<section id="reader" hidden>
+<div class="breadcrumb"><button class="text" data-do="paperHome" id="paperCrumb"></button><span id="journal"></span><button class="text" data-do="library">Source pages</button></div>
+<div class="filterbar">
+<div class="filters" id="rs" role="group" aria-label="Filter by audit dimension"></div>
+<div class="pickers">
+<label>Impact <select id="impact"></select></label>
+<label>Topic <select id="subject"></select></label>
+<label>Sort by <select id="group"><option value="subject">Topic</option><option value="primary">Main R</option><option value="impact">Impact</option></select></label>
+</div>
+</div>
+<div class="reviewframe">
+<aside id="sidebar"><div class="split"><span id="visiblecount"></span><button class="text" id="resetFilters" data-do="resetFilters">Reset</button></div><div id="primaryLegend" class="hint"></div><div id="list"></div><div class="foot"><button class="text" id="resume" data-do="resume">Next unanswered →</button></div></aside>
+<div class="compact"><select id="quick" aria-label="Go to item by claim"></select><button class="text" id="compactReset" data-do="resetFilters" hidden>Reset</button><button data-do="all">Browse</button></div>
+<section class="stage">
+<section id="claimSummary" aria-label="Paper’s claim and consequences"></section>
+<div class="rowtop split"><span class="cap" id="where"></span><div class="stepper"><button data-do="prev" aria-label="Previous item">←</button><button data-do="next" aria-label="Next item">→</button></div></div>
+<div class="issueRow"><h2 id="title" tabindex="-1"></h2><div id="tags"></div></div>
+<div class="columns"><section class="facts" id="facts" aria-label="Paper and evidence"></section>
+<section class="proposal" id="proposal" aria-label="Audit assessment and your response"></section></div>
+<div id="details"></div>
+</section></div>
+</section>
+<footer><span id="footStatus">Private review</span><button class="text" data-do="saveall">Save backup</button><button class="text" data-do="load">Restore</button></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modalhead"><h2 id="modalTitle"></h2><button class="close" aria-label="Close" data-do="close">✕</button></div><div id="modalbody"></div></dialog>
+<input type="file" accept=".json,application/json" id="upload" hidden>
+<div role="status" aria-live="polite" id="toast" hidden></div>
+<noscript>Open the file in a browser with JavaScript enabled.</noscript>
+<script id="data" type="application/json">@@data@@</script>
+<script id="images" type="application/json">@@images@@</script>
+<script>@@extension@@</script>
+<script>@@js@@</script></body></html>

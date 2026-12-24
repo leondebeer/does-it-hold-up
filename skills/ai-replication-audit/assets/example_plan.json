@@ -1,0 +1,45 @@
+{
+  "paper": "Fictional example · transit survey",
+  "scope": "main",
+  "main_claims": [
+    "C1"
+  ],
+  "occurrences": [
+    {
+      "id": "abstract.1",
+      "claims": [
+        "C1"
+      ],
+      "location": "Abstract, sentence 2",
+      "printed": "8.0 percentage points",
+      "numeric": {
+        "units": " percentage points",
+        "rounding": "half_even"
+      }
+    },
+    {
+      "id": "table1.a",
+      "claims": [
+        "C1"
+      ],
+      "location": "Table 1, row A",
+      "printed": "8.0 percentage points",
+      "numeric": {
+        "units": " percentage points",
+        "rounding": "half_even"
+      }
+    },
+    {
+      "id": "appendix.A",
+      "claims": [
+        "C1"
+      ],
+      "location": "Appendix A, caption",
+      "printed": "7.0 percentage points",
+      "numeric": {
+        "units": " percentage points",
+        "rounding": "half_even"
+      }
+    }
+  ]
+}

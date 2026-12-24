@@ -1,0 +1,9 @@
+{
+  "name": "does-it-hold-up",
+  "version": "0.1.0",
+  "description": "Check main claims, assess robustness and inference, and prepare a private replication package and scorecard.",
+  "author": {
+    "name": "Alexander Kustov"
+  },
+  "license": "MIT"
+}
