@@ -453,6 +453,12 @@ class AuditTests(unittest.TestCase):
             self.assertLess(card.index("Transit survey"), card.index('class="gradeKey"'))
             solo_page = html(self.card, links, evidence, solo=True)
             self.assertNotIn('<button type="button" data-scope="solo"', solo_page)
+            for dashboard in (page, solo_page):
+                self.assertEqual(dashboard.count('<style id="dashboard-theme" media="screen">'), 1)
+                self.assertIn("prefers-color-scheme: dark", dashboard)
+                for mode in ("auto", "site", "light", "dark"):
+                    self.assertIn(f'data-theme="{mode}"', dashboard)
+                self.assertNotIn("localStorage", dashboard)
             for output in (chart_text(solo_page), render(self.card, solo=True)[1]):
                 self.assertNotIn("coauthored", output.lower())
                 self.assertNotIn("All papers", output)

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.1
+
+- The dashboard now follows your device’s light or dark setting. Choose Light or Dark under Display to override it. Printed scorecards and PNGs keep their white background.
+
 ## 0.1.0
 
 - Compare preregistered and reported analyses under rigor of inference.

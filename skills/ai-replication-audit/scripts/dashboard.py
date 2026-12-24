@@ -162,13 +162,16 @@ def document(data, rows, pages, images):
     need(len(ids) == len(set(ids)), "Repeated dashboard ID")
     need(set(re.findall(r'href="#([^"]+)"', content)) <= set(ids), "Unresolved dashboard link")
     css = (ASSETS / "dashboard.css").read_text(encoding="utf-8")
-    js = (ASSETS / "dashboard.js").read_text(encoding="utf-8")
+    theme = (ASSETS / "dashboard-theme.css").read_text(encoding="utf-8")
+    js = "\n".join((ASSETS / name).read_text(encoding="utf-8")
+                   for name in ("dashboard.js", "dashboard-theme.js"))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="date" content="{escape(data['date'])}">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Does It Hold Up? · Scorecard</title><style>{css}</style></head>
+<title>Does It Hold Up? · Scorecard</title><style>{css}</style>
+<style id="dashboard-theme" media="screen">{theme}</style></head>
 <body>{panel}<main>{content}</main><script type="application/json" id="images">{json.dumps(images)}</script>
 <script>{js}</script></body></html>"""
 
