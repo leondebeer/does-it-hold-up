@@ -24,6 +24,16 @@ You can keep the audit private. If you want to share it, a page on your own webs
 
 For either option, start with an empty folder. Copy the approved `index.html`, `scorecard.png`, reports, permitted paper materials and any other linked files. Check every link, including those in reports and Markdown. Exclude `Internal/`, version history, private answers and restricted data. A single HTML file can display the scorecard and claims, but it does not contain the linked files.
 
+## Private Journal
+
+For a publication-only review, use [the fictional portfolio](../assets/example_portfolio.json) as the format for `Internal/portfolio.json` in a private folder. Keep this folder outside the checkout. Each record has a unique paper ID and an APA reference split around the italicised journal and volume. Use an HTTPS link for the DOI or leave it empty. If available, place each PDF at `Internal/<ID>/article.pdf`. Page numbers count from the first PDF page.
+
+From the skill folder, run `python -B scripts/journal.py "My Audit" --date YYYY-MM-DD` with the actual review date and private folder. Open the new `journal.html` offline. To try the layout, copy the fictional JSON into the location above and run the same command. The renderer preserves existing outputs and does not read or analyse the PDFs.
+
+Use one entry per distinct main claim. The first two assessments stay `Undetermined` for reproduction and robustness. The third describes support for the claim in the publication. Use `Supported`, `Qualified`, `Unsupported` or `Undetermined`. Record a reporting question separately in `flags`. Count a flagged paper once. For a commentary without assessed claims, supply its `kind` and an empty claim list. Record the authors’ qualifications and proposals for further study in their own fields. State when none were reported.
+
+The page includes all supplied papers and review text, including coauthored work. Keep it private. For a full audit or a reader export, follow the local scorecard procedure below.
+
 ## Local scorecard
 
 From the skill folder run `python -B scripts/dashboard.py card.json links.json folder`. For author-reviewed papers, prepare empty report directories in the output folder. For papers without questionnaire decisions, provide the separately checked HTML reports. The builder writes a new `index.html` and `scorecard.png` with an embedded image description. It checks the stable paper IDs, frozen plans, returned evidence and exact main result points against [claims.json](scoring.md#worked-example) beside `links.json`. Earlier records stay in place. Choose a fresh destination when updating a dashboard.

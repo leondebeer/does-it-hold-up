@@ -23,6 +23,8 @@ So you get to see all of this, side by side, in a private questionnaire after tw
 
 The fictional example below shows why the checks are separate. The eight-point survey difference reproduces. A caption needs correction. The authors accurately describe the respondents, but the missing interview breakdown leaves one planned robustness check open. The reviewer can acknowledge all three facts without assigning the paper a single grade.
 
+For a paper-only review, [Journal](skills/ai-replication-audit/references/sharing.md#private-journal) displays the publication list, claim summaries and details worth clarifying. It leaves reproduction and robustness open. The repository includes a fictional example. Keep the papers and the resulting dashboard private.
+
 ![Fictional transit survey. The estimate reproduced, robustness is undetermined, and the interpretation is supported.](docs/scorecard.png)
 
 [Full audit algorithm](skills/ai-replication-audit/ALGORITHM.md) · [Setup instructions](INSTALL_FOR_AI.md) · [Method credits](NOTICE.md)

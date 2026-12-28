@@ -1,0 +1,64 @@
+{
+  "P001": {
+    "id": "P001",
+    "short": "Transit survey (fictional)",
+    "ref": {
+      "first": "Lee, A. (2024). Travel after a route change.",
+      "journal": "Fictional Transport Journal, 1",
+      "last": "(2), 1–8.",
+      "year": 2024,
+      "doi": ""
+    },
+    "lead": "More respondents used the new route in the second survey.",
+    "sample": "Two surveys of passengers at the same station.",
+    "claims": [
+      {
+        "code": "C1",
+        "title": "Reported use increased",
+        "reason": "The reported shares rose from 40% to 48%.",
+        "pp": "4",
+        "source": "Table 1",
+        "assessments": ["Undetermined", "Undetermined", "Supported"]
+      },
+      {
+        "code": "C2",
+        "title": "The route change increased ridership",
+        "reason": "The two surveys show a change among respondents. They cannot isolate the effect of the route change.",
+        "pp": "5",
+        "source": "Discussion",
+        "assessments": ["Undetermined", "Undetermined", "Qualified"]
+      }
+    ],
+    "flags": [
+      {
+        "title": "Different sample sizes",
+        "text": "The figure shows fewer passengers than the table. Some passengers may have skipped the question.",
+        "pp": "4–5"
+      }
+    ],
+    "caveat": "The authors limit their discussion to passengers at this station.",
+    "pp": "6",
+    "future": "The authors suggest repeating the survey at other stations.",
+    "future_pp": "7",
+    "check": "The published shares differ by eight percentage points.",
+    "where": "4",
+    "follow": "Compare the response counts for each question."
+  },
+  "P002": {
+    "id": "P002",
+    "short": "Survey commentary (fictional)",
+    "kind": "Commentary",
+    "ref": {
+      "first": "Lee, A. (2025). Who takes part in passenger surveys?",
+      "journal": "Fictional Transport Journal, 2",
+      "last": "(1), 1–2.",
+      "year": 2025,
+      "doi": ""
+    },
+    "lead": "The author discusses how survey timing affects who can respond.",
+    "caveat": "The piece refers to earlier research.",
+    "pp": "1–2",
+    "claims": [],
+    "flags": []
+  }
+}
