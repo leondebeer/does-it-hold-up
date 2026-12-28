@@ -6,7 +6,7 @@ Keep each initial review private until both are complete. Withhold the other rev
 
 When the study has a preregistration, both reviewers check the [original plan against the reported analyses](PROTOCOL.md#rigor-of-inference), including any consequential omissions.
 
-Each reviewer independently identifies the most consequential test the plan may have omitted or explains why the existing tests suffice. Check the suitability of each benchmark and the reasons for treating any unresolved evidence as immaterial. Record this reasoning in `missing_test`. Also enter each concern in the relevant judgment or issue so a concern raised by only one reviewer goes to the third. Keep a judgment open when missing evidence could change it. An unresolved question alone establishes no error.
+Each reviewer independently checks whether the planned occurrences missed a substantive qualification in the Discussion, Limitations or proposals for future research. Identify which questions the authors explicitly leave open. Compare the qualification with the abstract, conclusion and recommendations. Each reviewer independently identifies the most consequential test the plan may have omitted or explains why the existing tests suffice. Check the suitability of each benchmark and the reasons for treating any unresolved evidence as immaterial. Record this reasoning in `missing_test`. Also enter each concern in the relevant judgment or issue so a concern raised by only one reviewer goes to the third. Keep a judgment open when missing evidence could change it. An unresolved question alone establishes no error.
 
 ## Transfer the right identifiers
 
@@ -29,9 +29,9 @@ For a full audit, save each review as UTF-8 JSON in the private workspace. Each 
   "reviewer": "A",
   "missing_test": "The estimates cover the sampled areas only. The plan already checks both population and equal-area weights.",
   "judgments": {
-    "C1/reproducibility": {"points": 100, "interpretation": "caption", "evidence": "Both runs reproduce the eight-point gap in Table 1. Only the caption needs correction."},
-    "C1/robustness": {"points": 100, "interpretation": "stable", "evidence": "The equal-area gap is 8.17 points."},
-    "C1/rigor": {"points": 100, "interpretation": "sample", "evidence": "The text limits the comparison to the two surveyed groups."}
+    "C1/reproducibility": {"assessment": "Reproduced", "points": 100, "interpretation": "caption", "evidence": "Both runs reproduce the eight-point gap in Table 1. Only the caption needs correction."},
+    "C1/robustness": {"assessment": "Robust", "points": 100, "interpretation": "stable", "evidence": "The equal-area gap is 8.17 points."},
+    "C1/rigor": {"assessment": "Supported", "points": 100, "interpretation": "sample", "evidence": "The text limits the comparison to the two surveyed groups."}
   },
   "issues": {
     "O3-caption": {"severity": "Labeling error", "affects": ["C1/reproducibility"], "interpretation": "eight-points", "evidence": "Appendix A, caption. Correct seven to eight."}
@@ -39,7 +39,7 @@ For a full audit, save each review as UTF-8 JSON in the private workspace. Each 
 }
 ```
 
-Use the [rubric](scoring.md) or `null` for an open check. Use an empty object when there are no issues. Severity is `Labeling error`, `Minor issue` or `Major issue`. For every issue, list the affected claim and check pairs in `affects`. A secondary issue that cannot affect any main judgment may use `"affects": []` with a specific `scope_reason`. Every major issue must identify an affected judgment.
+Choose an `assessment` from the [descriptive rubric](scoring.md#descriptive-assessments) for each new judgment and any third-review replacement. Give `Undetermined` with `null` points for an open check. Copy the reconciled descriptions into `assessments` in the ledger and card. An open disposition also becomes Undetermined. Earlier reviews without this field remain readable. Use an empty object when there are no issues. Severity is `Labeling error`, `Minor issue` or `Major issue`. For every issue, list the affected claim and check pairs in `affects`. A secondary issue that cannot affect any main judgment may use `"affects": []` with a specific `scope_reason`. Every major issue must identify an affected judgment.
 
 Keep the [design records](designs.md) and `checks.json` beside `plan.json`. For a resumed design append `--previous-design prior/trace-plan.json` and include `previous_design` in the paper's ledger entry, relative to the ledger. Run from the skill folder using the paths to the private records.
 

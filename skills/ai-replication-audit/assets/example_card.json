@@ -10,6 +10,7 @@
         {
           "code": "C1",
           "main": true,
+          "assessments": ["Reproduced", "Robust", "Supported"],
           "points": [
             100,
             100,

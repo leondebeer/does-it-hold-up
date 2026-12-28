@@ -1,23 +1,21 @@
 """Render the reviewed, local paper pages and scorecard from the same records."""
 import base64
+from collections import Counter
 import csv
 from hashlib import sha256
 from html import escape as h
 from io import StringIO
+from datetime import date
 from pathlib import Path
 import re
 from urllib.parse import quote
 
-from card_data import (GRADE_KEY, LABELS, LEGEND as STATUS, MATERIALS_PREFIX, QUESTIONS,
-                       REPLICATION_RULE, TOOL_LABEL, TOOL_URL, check, masthead, materials,
-                       scorecard_groups)
+from card_data import (LABELS, MATERIALS_PREFIX, QUESTIONS, SCOPE_NOTE, TOOL_LABEL, TOOL_URL,
+                       assessment_counts, check, masthead, materials, public_labels, scorecard_groups)
 from check_trace import need, text
 from native_package import package_folder
-from score_points import DIMENSIONS, grade, outcome, result_grade
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
-KEYS = (*DIMENSIONS, "overall")
-STYLE = {"full": "full", "partial": "part", "failed": "fail", "open": "open"}
 COLUMNS = "".join(f"<span>{label}</span>" for label in LABELS)
 
 
@@ -53,7 +51,7 @@ def header(data):
             name = f'<a class="authorLink" href="{h(link)}" rel="noopener noreferrer" target="_blank">{name}</a>'
         label = h(label[:-len(data["author"])]) + name
     return f"""<header>{brand()}
-    <span>{label}</span></header>"""
+    <span class="byline">{label}</span></header>"""
 
 
 def materials_link(data):
@@ -82,48 +80,41 @@ def questions():
     return f'<div class="qWrap" role="region" aria-label="The three checks" tabindex="0"><div class="threeQ">{fields}</div></div>'
 
 
-def guide(paper, pending):
-    return '<p class="methodLink"><a href="#method">How the grades work</a></p>'
+def guide():
+    return '<p class="methodLink"><a href="#method">How to read the checks</a></p>'
 
 
-def grade_key():
-    return '<div class="gradeKey">' + "".join(
-        f'<span><b>{letter}</b> {text}</span>' for letter, text in GRADE_KEY) + '</div>'
+def tone(category):
+    if category in ("Reproduced", "Robust", "Supported"):
+        return "confirmed"
+    if category in ("Sensitive", "Qualified", "Robust with qualifications"):
+        return "limited"
+    if category in ("Not reproduced", "Unstable", "Unsupported"):
+        return "changed"
+    return "unresolved"
 
 
-def legend(pending):
-    marks = "".join(f'<span class="status {STYLE[k]}">{v}</span>' for k, v in STATUS.items()
-                    if pending or k != "open")
-    return f'<div class="legend"><div><b>One dot per main result</b>{marks}</div>{grade_key()}</div>'
+def verdict(value):
+    """Always name the result. Colour only reinforces its meaning."""
+    category = re.sub(r"^\d+ ", "", value)
+    return f'<b class="verdict {tone(category)}">{h(value)}</b>'
 
 
-def letters(values):
-    return "".join(f'<span><small>{label}</small><b class="grade{v}">{v}</b></span>'
-                   for label, v in zip(LABELS, values, strict=True))
+def cells(columns):
+    return "".join(f'<span class="avg"><small>{label}</small>{"".join(verdict(v) for v in values)}</span>'
+                   for label, values in zip(LABELS, columns, strict=True))
 
 
-def grades(summary):
-    return ''.join(f'<span class="avg"><small>{label}</small><b class="grade{summary[key]["grade"]}">{summary[key]["grade"]}</b></span>'
-                   for key,label in zip(KEYS, LABELS, strict=True))
+def claim_links(page):
+    links = []
+    for i, claim in enumerate(page["items"], 1):
+        label = h(f"Claim {i} · " + claim["name"])
+        links.append(f'<a class="claimLink" href="#{claim["target"]}" title="{label}" aria-label="{label}">{i}</a>')
+    return '<span class="claimLinks">' + "".join(links) + "</span>"
 
 
-def dots(page):
-    items = []
-    for claim in page["items"]:
-        status = outcome(claim["points"])
-        label = h(claim["name"] + " · " + STATUS[status])
-        items.append(f'<a class="dot {STYLE[status]}" href="#{claim["target"]}" title="{label}" aria-label="{label}"></a>')
-    return '<span class="dots single">' + "".join(items) + "</span>"
-
-
-def row(lead, summary, css):
-    return f'<div class="chartRow {css}">{lead}<div class="quad">{grades(summary)}</div></div>'
-
-
-def tally(summary):
-    beads = "".join(f'<i class="bead {status}"></i>' for status in summary["marks"])
-    description = h(summary["alt"])
-    return f'<span class="tally" role="img" aria-label="{description}" title="{description}">{beads}</span>'
+def row(lead, columns, css):
+    return f'<div class="chartRow {css}">{lead}<div class="quad">{cells(columns)}</div></div>'
 
 
 def group(summary, *, expandable=False):
@@ -136,8 +127,8 @@ def group(summary, *, expandable=False):
         <path d="M2.5 5.5L8 11l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <span class="recentHint"></span></div>"""
-    lead = f'<div class="groupName">{label}{tally(summary)}</div>'
-    return row(lead, summary["scores"], "groupRow " + css)
+    lead = f'<div class="groupName">{label}</div>'
+    return row(lead, summary["cells"], "groupRow " + css)
 
 
 def headlines(summaries):
@@ -152,8 +143,8 @@ def paper_row(page, i):
     journal = h(page["entry"].get("journal", ""))
     lead = f"""<div class="paperName"><span class="journal">
     <small title="{journal}">{h(p.get("abbrev", ""))}</small><span class="paperYear">{h(p["year"])}</span></span>
-    <div><a class="paperLink" href="#{page["id"]}">{h(p["name"])}</a><span class="paperMeta">{dots(page)}</span></div></div>"""
-    return row(lead, page["summary"], "paperRow" + (" older" if i >= 5 else ""))
+    <div><a class="paperLink" href="#{page["id"]}">{h(p["name"])}</a><span class="paperMeta">{claim_links(page)}</span></div></div>"""
+    return row(lead, assessment_counts(p["claims"]), "paperRow" + (" older" if i >= 5 else ""))
 
 
 def controls(n, mixed, *, pilot=False):
@@ -179,7 +170,9 @@ def controls(n, mixed, *, pilot=False):
     html = icon('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.2M9 6.5h.2"/>')
     print_icon = icon('<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h.8"/>')
     return f"""<aside class="settings" aria-label="Scorecard options">
-    <details class="disclosure" open><summary>Display and downloads</summary>
+    <details class="disclosure"><summary aria-label="Display and downloads">
+    {icon('<path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>')}
+    <span>Display and downloads</span></summary>
     <div class="panel"><h2>Display</h2>{"".join(fields)}
     <h2 class="downloadHeading">Downloads</h2>
     <div class="output"><a href="scorecard.png" download id="png">{png}PNG image</a>
@@ -189,34 +182,119 @@ def controls(n, mixed, *, pilot=False):
     </details></aside>"""
 
 
+def banner(data, heading, copy="", meta=""):
+    # The intersecting lines echo the project's three-circle mark. They encode no scores.
+    rings = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" stroke="{ink}"/>'
+                    for x, y, ink in ((137, 154, "#7cdacb"), (251, 154, "#f6c685"), (194, 63, "#afc7ff"))
+                    for r in range(74, 109, 5))
+    stamp = date.fromisoformat(data["date"]).strftime("%d %b %Y").lstrip("0")
+    return f"""<div class="overview"><div>{heading}{copy}
+    <div class="auditDate">{meta}Audit dated <time datetime="{h(data["date"])}">{stamp}</time></div></div>
+    <svg aria-hidden="true" viewBox="0 0 390 240" fill="none">{rings}</svg></div>"""
+
+
+def overview(data, summaries, focus):
+    copy = ""
+    if focus:
+        title = focus["entry"].get("lead") or focus["items"][0]["name"]
+        intro = focus["entry"].get("intro")
+        if intro and intro != title:
+            copy = f'<p>{h(intro)}</p>'
+        heading = f'<h1>{h(title)}</h1>'
+        meta = h(summaries[0]["headline"]) + " · "
+    else:
+        heading = headlines(summaries)
+        meta = ""
+    return banner(data, heading, copy, meta)
+
+
+def tally(rows):
+    """Count only the verdicts readers can see, once per claim and dimension."""
+    labels = [public_labels(c) for paper, _ in rows for c in paper["claims"]]
+    counts = [Counter(map(tone, values)) for values in zip(*labels, strict=True)]
+    totals = sum(counts, Counter())
+    columns = (("confirmed", "Clear"), ("limited", "Qualified"),
+               ("changed", "Not upheld"), ("unresolved", "No verdict"))
+    heads = "".join(f'<th scope="col" class="{key}"><span class="verdict {key}">{title}</span>'
+                    f'<strong>{totals[key]}</strong></th>' for key, title in columns)
+    lines = []
+    for label, question, values in zip(LABELS, QUESTIONS, counts, strict=True):
+        bar = "".join(f'<i class="{key}" style="flex:{values[key]}"></i>'
+                      for key, _ in columns if values[key])
+        cells = "".join(f'<td class="{key if values[key] else "zero"}">{values[key]}</td>'
+                        for key, _ in columns)
+        lines.append(f'<tr><th scope="row">{label}<small>{question}</small>'
+                     f'<span class="strip" aria-hidden="true">{bar}</span></th>{cells}</tr>')
+    return f"""<table class="tally" aria-label="Check counts by assessment">
+    <thead><tr><th scope="col"><span class="checkTotal">{sum(totals.values())} checks</span>
+    <small>Three per claim</small></th>{heads}</tr></thead>
+    <tbody>{"".join(lines)}</tbody></table>"""
+
+
+def front_page(data, rows):
+    visible, summaries = scorecard_groups(data, rows)
+    pilot = data.get("review") == "external-pilot"
+    title = f'<p>{h(summaries[0]["headline"])}</p>'
+    chart = tally(rows)
+    if len(summaries) == 2:
+        title = f'<div class="aggregate">{title}</div><div class="soloKey"><p>{h(summaries[1]["headline"])}</p></div>'
+        chart = f'<div class="aggregate">{chart}</div><div class="soloKey">{tally(visible)}</div>'
+    disclosure = "External pilot · No author review" if pilot else "The author selects which findings and corrections appear."
+    return f"""<section id="overview" class="view" data-name="Audit overview">
+    {banner(data, "<h1>Audit overview</h1>", title)}
+    <section class="summaryTable">{chart}
+    <div class="paperBar"><p>A sensitive estimate can still be reported accurately.</p>
+    <a class="claimLink" href="#scorecard">View scorecard</a></div></section>
+    <details class="scope key"><summary>What the colours mean</summary>
+    <p>Green indicates a reproduced estimate, a robust result or a supported interpretation.
+    Blue marks a qualification or sensitivity to an analytical choice. A qualified interpretation has support within a narrower scope.
+    Maroon indicates that the estimate did not reproduce, the result was unstable or the interpretation lacked support.
+    Grey covers missing evidence, older records without a classification and withheld judgments.</p></details>
+    <p class="disclosureNote">{disclosure}</p>
+    {footer("", "", pilot=pilot, link=materials_link(data))}</section>"""
+
+
+def single_claim(page):
+    entry, item, paper = page["entry"], page["items"][0], page["paper"]
+    rows = "".join(
+        f'<div class="check"><div><strong>{label}</strong><small>{q}</small></div>'
+        f'{verdict(value)}<p>{h(reason)}</p></div>'
+        for label, q, value, reason in zip(LABELS, QUESTIONS, item["assessments"], item["reasons"], strict=True))
+    return f"""<section class="chart"><div class="paperBar">
+    <div><a class="paperLink" href="#{page['id']}">{h(paper['name'])}</a>
+    <span>{h(paper["year"])} · Solo-authored</span></div>
+    <a class="claimLink" href="#{item['target']}">Open claim and evidence</a></div>
+    <div class="threeQ">{rows}</div></section>"""
+
+
 def scorecard(data, rows, pages):
     pilot = data.get("review") == "external-pilot"
     _, summaries = scorecard_groups(data, rows)
-    pending = bool(summaries[0]["scores"]["fully_replicated"]["open"])
-    key = legend(pending)
-    if pending and len(summaries) == 2 and not summaries[1]["scores"]["fully_replicated"]["open"]:
-        key = f'<div class="aggregate">{key}</div><div class="soloKey">{legend(False)}</div>'
     averages = "".join(group(s, expandable=bool(pages) and s["label"] == "Solo-authored")
                        for s in summaries)
     details = ""
-    hint = "The small dots summarize all claims in each group."
-    if pages:
-        hint += " The dots under a paper title open the evidence for individual claims."
+    hint = "Each main claim counts once per check."
+    focus = pages[0] if not pilot and len(rows) == len(pages) == 1 and len(pages[0]["items"]) == 1 else None
+    if pages and not focus:
+        hint += " The numbers under a paper title open the evidence for individual claims."
         papers = "".join(paper_row(page, i) for i, page in enumerate(pages))
         if pilot:
             details = '<div class="sectionHead"><h2>Selected papers</h2></div>' + papers
         else:
             details = f'<div id="soloList" role="group" aria-labelledby="soloHeading">{papers}</div>'
-    return f"""<section id="scorecard" class="view">
-    {headlines(summaries)}
-    <div class="keyBlock" data-zone="top">{questions()}<p class="replicationRule">{REPLICATION_RULE}</p></div>
-    <section class="chart"><div class="chartRow chartHead"><h2>Average grades</h2>
-    <div class="quad">{COLUMNS}</div></div>
-    {averages}{details}</section>
-    <div class="keyBlock" data-zone="bottom">{key}</div>
-    <details class="scope"><summary>What the audit covered</summary>
-    <p>Each paper has equal weight. {hint} {h(data["scope"])}</p>
-    </details><p class="methodLink"><a href="#method">How the grades work</a></p>
+    if focus:
+        chart = single_claim(focus)
+    else:
+        chart = f"""{questions()}<p class="replicationRule">{SCOPE_NOTE}</p>
+        <section class="chart"><div class="chartRow chartHead"><h2>Assessments by claim</h2>
+        <div class="quad">{COLUMNS}</div></div>{averages}{details}</section>"""
+    return f"""<section id="scorecard" class="view" hidden>
+    <nav><a href="#overview">← Audit overview</a></nav>
+    {overview(data, summaries, focus)}
+    {chart}
+    <div class="reading"><details class="scope"><summary>What the audit covered</summary>
+    <p>{hint} {h(data["scope"])}</p></details>{guide()}</div>
+    <p class="disclosureNote">{SCOPE_NOTE if focus else ""} {"External pilot · No author review" if pilot else "The author selects which findings and corrections appear."}</p>
     {footer("", "", pilot=pilot, link=materials_link(data))}</section>"""
 
 
@@ -248,11 +326,10 @@ def estimate_table(table, target):
 
 
 def result(item, link, flags):
-    pts, key = item["points"], item["target"]
-    status = outcome(pts)
-    values = [grade(x) for x in pts] + [result_grade(pts)]
-    proof = "".join(f'<div><dt>{label} <b>{grade(v)}</b></dt><dd>{h(reason)}</dd></div>'
-                    for label, v, reason in zip(LABELS, pts, item["reasons"]))
+    key = item["target"]
+    values = item["assessments"]
+    proof = "".join(f'<div><dt>{label} <b>{v}</b></dt><dd>{h(reason)}</dd></div>'
+                    for label, v, reason in zip(LABELS, values, item["reasons"], strict=True))
     info = f'<span class="finding">{h(item["description"])}</span>' if item.get("description") else ""
     extra = ""
     if item.get("quote"):
@@ -262,9 +339,8 @@ def result(item, link, flags):
         extra += estimate_table(item["estimates"], key)
     return f"""<section class="item" id="{key}"><details class="result">
     <summary><span class="openicon" aria-hidden="true"></span>
-    <span class="copy"><span class="line"><strong>{h(item["name"])}</strong>
-    <span class="status {STYLE[status]}">{STATUS[status]}</span></span>{info}</span>
-    <span class="letters">{letters(values)}</span></summary>
+    <span class="copy"><span class="line"><strong>{h(item["name"])}</strong></span>{info}</span>
+    <span class="letters">{cells([[value] for value in values])}</span></summary>
     <div class="proof"><dl>{proof}</dl>
     <div class="sources"><span>{h(item.get('location', ''))}</span><span><a href="{link}">Evidence report</a>
     <a href="#{key}">Link to result</a></span></div>{extra}</div></details>{flags}</section>"""
@@ -327,8 +403,7 @@ def issues(page):
 
 
 def paper_page(page, pages, data):
-    p, entry, s = page["paper"], page["entry"], page["summary"]
-    c = s["fully_replicated"]
+    p, entry = page["paper"], page["entry"]
     target, link = page["id"], h(quote(entry["report"]))
     select, directory = "", ""
     if len(pages) > 1:
@@ -363,16 +438,16 @@ def paper_page(page, pages, data):
         evidence += f' <a href="{h(quote(entry["package"]))}">Replication package</a>'
     note = "".join(f"<p>{h(p[k])}</p>" for k in ("flag", "finding")
                    if p.get(k) and p[k] != intro and p[k] != entry.get("setting"))
-    count = "Selected claims" if pilot else "Paper average"
+    count = "Selected claims" if pilot else "Main claims"
     heading = ("Selected result" if pilot else "Main result") + ("s" if len(page["items"]) > 1 else "")
     return f"""<article id="{target}" class="view" data-name="{h(p['name'])}" hidden>
     <nav><a href="#scorecard">← Scorecard</a>{select}</nav>
     <h1 class="paperTitle">{h(title)}</h1>
     <div class="publication"><span>{publication}</span>{source}</div>{lead}{setting}
     <div class="listTop"><div><h2>{heading}</h2>{expand}</div><div class="heads" aria-hidden="true">{COLUMNS}</div></div>
-    <div class="stats band"><span class="count">{count}</span>
-    <div class="letters" aria-label="{count}">{grades(s)}</div></div>
-    {results}{questions()}{guide(True, c["open"])}{repairs}
+    <div class="stats band" {"hidden" if len(page["items"]) == 1 else ""}><span class="count">{count}</span>
+    <div class="letters" aria-label="{count}">{cells(assessment_counts(p["claims"]))}</div></div>
+    {results}{questions()}{guide()}{repairs}
     <details class="scope"><summary>What the audit covered</summary>
     <p>{h(entry.get("scope", data["scope"]))} · Protocol version · {h(data['version'])}</p><p>{h(entry['roles'])}</p>
     {note}</details>
@@ -384,7 +459,6 @@ def catalogue(pages, *, pilot=False):
     rows = []
     for page in pages:
         p, e, key = page["paper"], page["entry"], page["id"]
-        c = page["summary"]["fully_replicated"]
         desc = e.get("intro") or p.get("finding") or p.get("flag") or ""
         issues_link = ""
         if e.get("notes") or page["record"].get("issues"):

@@ -10,7 +10,7 @@ This voluntary self-audit helps authors check quantitative social science with t
 | Robustness | Is the result stable across analyses? | Defensible changes to the analysis of the same data |
 | Rigor | Do the conclusions follow? | The authors' exact words compared with what the design and estimates establish |
 
-A researcher can report a fragile estimate accurately. A stable estimate from a survey of intentions may tell us little about actual behavior. Following [I4R](https://www.bitss.org/introducing-the-institute-for-replication-improving-credibility-through-reproductions-and-replications/), we include both reproduction and robustness checks under replication. Here we also require rigor for a result to count as fully replicated. Independent replication with new observations falls outside this exercise.
+A researcher can report a fragile estimate accurately. A stable estimate from a survey of intentions may tell us little about actual behavior. This self-audit uses the original materials. Independent replication with new observations falls outside its scope.
 
 ## 1. Define the collection before looking at the results
 
@@ -30,7 +30,7 @@ If copying is prohibited, work in the authorized environment or record the acces
 
 ## 2. Identify the claims that carry the argument
 
-Before executing code, read the title, abstract, introduction, results, discussion and conclusion. Record every distinct claim whose removal or reversal would change the main answer. Preserve the exact text and location of each version, including qualifications. Count repetitions once. Distinguish the authors' findings from cited results, speculation, and claims by journalists or other readers.
+Before executing code, read the title, abstract, introduction, results, discussion, limitations, recommendations for future research and conclusion. Record every distinct claim whose removal or reversal would change the main answer. Preserve the exact text and location of each version, including qualifications. Count repetitions once. Distinguish the authors' findings from cited results, speculation, and claims by journalists or other readers.
 
 For each central claim, list the comparison, population, period, outcome, units, intended quantity and supporting exhibits. Check every occurrence in the article and all appendices, including repeated labels, caption text and notes. Identify the relevant estimates, uncertainty measures and sample sizes. Explain what change in sign, size, precision or interpretation would matter. For a claim of negligible effects, first look for an independent, outcome-specific benchmark in prior evidence, an earlier design document or an applicable policy threshold. Record the source, date, units, population, contrast, time horizon and direction before inspecting results. Distinguish an external argument for importance from an author’s predeclared test margin, a post hoc illustration or a minimum detectable effect. Check conversions between raw and standardized scales. A margin specified for one outcome need not apply to another. If the basis is missing, ask the author for a substantive rationale, label retrospective input and show the interval and sensitivity to plausible values. Leave practical equivalence open if it depends on a threshold the evidence cannot justify. Assess supported narrower claims separately.
 
@@ -50,6 +50,8 @@ Trace what feeds each main claim even when every number agrees. Identify the uni
 
 Match outputs by exhibit, panel, model, term and units. Compare estimates, standard errors or intervals, sample sizes and underlying figure values where available. Use the published rounding precision, with documented exceptions for simulations. Show matched, compared and planned counts by output type. Missing inputs and mismatched values have different meanings.
 
+Before calling a difference an error, compare who contributed to each table, figure and model. Distinguish recruitment, eligibility, attrition and item nonresponse. Check how exclusions, missing-data methods, weights and standardisation affect the comparison. Record an explanation when the evidence accounts for the difference. Otherwise state what remains to be verified. A missing-data rule alone does not establish how many cases it affected.
+
 ### Robustness
 
 Use the closest defensible alternatives that address the same question. Aim for two or three consequential choices per main result where the design permits. Explain each choice before running it. Examples include a plausible dependence structure for standard errors, an alternative functional form or a different treatment of missing values. Record failed checks as well as successful ones. A change of population, intervention or target quantity belongs in a separate extension.
@@ -59,6 +61,10 @@ Plan single changes first. Combine choices when a specific mechanism links them,
 After a verified implementation mistake, run the full planned set on the corrected analysis. Identify which alternatives could interact with the faulty step. Repeat those alternatives with the old code, holding the other inputs fixed where feasible, and compare the changes on both baselines. Explain omitted pairs and separate changes to the sample. The erroneous version diagnoses the error and never counts as a defensible specification. Preserve the original computational finding.
 
 Compare estimates and intervals side by side in substantive units. A change in statistical significance alone cannot decide robustness. Stable but imprecise estimates can pass this check while failing to justify a claim of no effect. Label every version.
+
+For each alternative state what happens to the direction, magnitude, precision and practical implications. Name the assumption that matters. Use the planned criterion for a consequential difference and explain its basis. If no defensible practical threshold exists, describe the estimates and intervals without inventing a cutoff. Avoid counting how many models cross a significance threshold.
+
+Choose the [robustness description](scoring.md#descriptive-assessments) from the evidence. An eight-point and a two-point benefit have the same estimated direction. If practice would change at five points, explain the sensitivity of that decision and show both intervals. A conclusion confined to the observed direction may still be warranted. Assess the actual words separately under rigor.
 
 ### Rigor of inference
 
@@ -82,9 +88,13 @@ Use the [follow-up and package checklist](package.md). Distinguish a textual err
 
 ## 4. Adjudicate and score
 
+Each reviewer independently locates the most prominent wording, the result and the strongest relevant qualification in the full paper. Record the exact passages and pages. Report any missing section or unreadable passage, and amend the dated plan before relying on newly found evidence. Distinguish the authors’ own statements from third-party reporting. Credit a qualification where it limits the claim. Explain any remaining discrepancy at its actual location. A limitation acknowledged and respected in the conclusion does not warrant a second deduction for rigor.
+
+Read proposals for future research alongside each relevant limitation, wherever they appear. Cite the passage and say which question the authors leave open. Credit any boundary they actually observe in their claims. A proposed study by itself neither establishes a finding nor warrants a deduction. Check whether the abstract or practical advice treats that open question as settled.
+
 **Give the author the benefit of the doubt.** Read the central claim in context and state its strongest reasonable interpretation. Write the smallest edit that would make the statement accurate. Would the change alter what a reasonable reader concludes happened, to whom, by how much or with what certainty? A downgrade requires a concrete answer. Check the impression left by the abstract and conclusion even when the limitations section is careful.
 
-Use the [same decision rules](../ALGORITHM.md#7-calculate-the-grades-and-replication-marks) throughout. Keep the evidence for each judgment, including small clarifications that leave the underlying result intact.
+Use the [same decision rules](../ALGORITHM.md#7-record-the-three-assessments) throughout. Keep the evidence for each judgment, including small clarifications that leave the underlying result intact.
 
 Assess the cumulative effect of repeated small overstatements. Apply the same rule to favorable and unfavorable results, to the author's work and to others' work. Agree on the standard before seeing the collection's pass rates. The private report, dashboard and social image use the same decisions. There is no target pass rate. A change of judgment requires evidence and a dated explanation.
 
@@ -94,23 +104,23 @@ Apply the [independent review procedure](reviewers.md) before author feedback. T
 
 Document which tests ran, which inputs were missing and which tests did not apply. Explain any missing permission or unresolved dispute. If a decisive check remains unresolved, mark it Open and preserve any confirmed findings alongside it. A verified rerun can support a claim even if readers have to apply for data access.
 
-### Grades and replication status
+### Private scores and reader assessments
 
 Record a verified labeling error without deducting points when the calculation reproduces exactly and the interpretation stands. If another issue affects the same claim, explain its effect separately.
 
 Use the [scoring guide](scoring.md). Score each distinct main result once per check. Give each main result equal weight within its paper and each paper equal weight in the group grades. Average unrounded scores before assigning letters. Show Open for an unresolved average and keep its possible range in the private ledger.
 
-Count a result as fully replicated only when it earns at least 80 on **every** check. A B overall can conceal a lower score on one check. The dot records the replication outcome. Keep the counts and the average grades separate.
+Use the three reconciled assessments separately for readers. Keep numerical diagnostics and legacy classifications private. A change in robustness alone provides no evidence of an error in calculation, poor reporting or intent.
 
-## 5. Let readers follow a score back to the evidence
+## 5. Let readers follow an assessment back to the evidence
 
 Keep one record per paper, claim and check. Generate every view from those records. The private record includes input versions, access permissions, source locations, expected and observed values, tolerances, alternatives, outputs, confidence, decisions, objections, reviewer, date and correction history. A release uses only fields explicitly approved for disclosure.
 
-- **Paper report.** Lead with what holds up and what needs qualification. State the starting files and the earliest unchecked step in one sentence. Retain the file inventory in private. Deliver the [small tested package](package.md) as each audited paper is completed. Link every score to the wording, evidence, rerun status, alternative estimates and the reviewer's reasoning. Separate access limits from scientific findings. Include the paper, authorized package links, audit date and protocol revision.
-- **Scorecard.** Calculate the [headline and summary dots](sharing.md#scorecard-content) from all main claims in the selected papers. A mixed collection shows All papers and Solo-authored. Include coauthored work only in the aggregate. Show the three grades and bold Overall in the same order throughout. Keep raw points and counts of printed occurrences in the private record.
+- **Paper report.** Lead with what holds up and what needs qualification. State the starting files and the earliest unchecked step in one sentence. Retain the file inventory in private. Deliver the [small tested package](package.md) as each audited paper is completed. Link each assessment to the wording, evidence, rerun status, alternative estimates and the reviewer's reasoning. Separate access limits from scientific findings. Include the paper, authorized package links, audit date and protocol revision.
+- **Scorecard.** Show [claim counts for each check](sharing.md#scorecard-content) across the selected papers. A mixed collection shows All papers and Solo-authored. Include coauthored work only in the aggregate. Keep points, grade averages and counts of printed occurrences private.
 - **Citations.** Use surname and publication year. Use existing bibliography suffixes when available. Otherwise assign a, b and so on in alphabetical title order to papers sharing the same label, before looking at the scores. Keep each suffix with its paper across changes in display order and corrections. Give a later addition the next available suffix. Show full titles and authors in the reports.
 - **Order.** Show all solo titles newest first, including unfinished assessments. Keep year suffixes stable across revisions. Offer the five most recent solo titles as a shorter view. Calculate each summary over its entire group before limiting the titles. Never use grades to select papers.
-- **Dashboard.** Link each solo title to its paper page. Link each dot in a paper row to that result. Explain the finding in plain language and flag any correction there. Include the three reasons and a route to the evidence. Keep the scope, access limits, omissions and review roles in the paper record. Readers can open the reports without installing the skill.
+- **Dashboard.** Link each solo title to its paper page. Link each claim number in a paper row to that result. Explain the finding in plain language and flag any correction there. Include the three reasons and a route to the evidence. Keep the scope, access limits, omissions and review roles in the paper record. Readers can open the reports without installing the skill.
 - **Sharing.** Use the [disclosure checklist](sharing.md). Include the scope and date. Supply alt text with any shared image and a link to the complete approved record when available.
 - **What to say.** Name the check and explain its consequence. If a problem turned up, describe what the author would correct, which conclusions change and what still holds. The most informative example may be an older study outside the image. Link to its report. Treat the decision to share as separate from the audit.
 

@@ -52,6 +52,17 @@ class ReviewTests(unittest.TestCase):
         return reconcile(self.plan, self.a, self.b, third, checks=self.checks,
                          design=assess(self.design, self.trace))
 
+    def test_different_robustness_assessments_require_review_even_at_equal_points(self):
+        key = "C1/robustness"
+        self.a["judgments"][key].update(points=80, assessment="Sensitive")
+        self.b["judgments"][key].update(points=80, assessment="Robust with qualifications")
+        self.assertEqual(self.compare()["disputes"], [key])
+        report = self.compare(self.third({key: decision("first")}))
+        self.assertEqual(report["items"][key]["final"]["assessment"], "Sensitive")
+        self.b["judgments"][key]["assessment"] = "Supported"
+        with self.assertRaisesRegex(ValueError, "robustness assessment"):
+            self.compare()
+
     def test_open_issue_blocks_affected_judgments_only(self):
         self.a["issues"]["scope"] = dict(self.issue, severity="Major issue", affects=["C2/rigor"])
         report = self.compare(self.third({"issue/scope": decision("open")}))

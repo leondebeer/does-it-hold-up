@@ -13,3 +13,7 @@ The [MIT license](LICENSE) applies to original software in this project. Preserv
 ## Scorecard logos
 
 You may reproduce the Does It Hold Up? Venn diagram and Popular by Design logo in copies of the template and in the scorecards and dashboards it generates. The logos imply no endorsement. All other uses are reserved.
+
+## Dashboard typeface
+
+The HTML dashboard embeds the Latin subset of [Newsreader](https://fonts.google.com/specimen/Newsreader) from Google Fonts. Copyright 2020 The Newsreader Project Authors. The [SIL Open Font License 1.1](skills/ai-replication-audit/assets/Newsreader-OFL.txt) accompanies the font in the repository and the generated HTML.

@@ -87,6 +87,9 @@ def evidence(folder, date):
                          ("reproducibility", 100, "caption", "Both runs reproduce the eight-point gap in Table 1 exactly."),
                          ("robustness", None, "mode", "The totals combine both modes of interview."),
                          ("rigor", 100, "descriptive", "The claim refers only to respondents.")]}
+        for dim, label in (("reproducibility", "Reproduced"), ("robustness", "Undetermined"),
+                           ("rigor", "Supported")):
+            judgments[f"C1/{dim}"]["assessment"] = label
         issues = dict(label=dict(severity="Labeling error", interpretation="caption",
                                  evidence="Table 1", affects=["C1/reproducibility"]))
         if role == "first":
@@ -206,6 +209,7 @@ def example(root):
     evidence(ledger, card["date"])
     p = card["papers"][0]
     p["claims"][0]["points"][1] = None  # The interview-mode check is still open.
+    p["claims"][0]["assessments"][1] = "Undetermined"
     names = ["first.json", "second.json", "third.json"]
     save(ledger / "claims.json", dict(papers=[dict(p, id="P001", plan="plan.json", reviews=names)]))
     save(ledger / "card.json", card)

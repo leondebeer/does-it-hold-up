@@ -106,7 +106,7 @@ def example(directory, *, handoff=True):
     record = compare(plan, checks)
     card = fixture("card")
     paper = card["papers"][0]
-    reproducibility, robustness, rigor = paper["claims"][0]["points"]
+    reproducibility, robustness, rigor = paper["claims"][0]["assessments"]
     directory.mkdir(parents=True,exist_ok=False)
     # Scoring-only tests can exercise the dashboard without reviewed paper files.
     work = directory / "Internal/P001" if handoff else directory
@@ -125,7 +125,7 @@ def example(directory, *, handoff=True):
     package_link = f"../../Papers/P001/{quote(label)}/README.md" if handoff else "package/README.md"
     report.write_text(render(record, reader=True, audit_date=card["date"], version=card["version"]) +
         f'<p><a href="{package_link}">{label}</a> · Both clean runs reproduced the table and the alternative weights.</p>'
-        '<p>Fictional demonstration with illustrative judgments.</p><h2>Why these scores?</h2>'
+        '<p>Fictional demonstration with illustrative judgments.</p><h2>Evidence for each check</h2>'
         f'<p><b>Reproducibility · {reproducibility}</b> Both runs reproduce the gap in Table 1 exactly. '
         'Correcting the appendix caption from 7.0 to 8.0 percentage points leaves the finding unchanged.</p>'
         f'<p><b>Robustness · {robustness}</b> The gap is positive in each area. Giving the two areas '

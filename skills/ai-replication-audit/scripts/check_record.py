@@ -160,7 +160,7 @@ def render(record, *, reader=False, audit_date=None, version=None):
     def h(x):
         return html.escape(str(x) if x is not None else "Unavailable")
     notice = ("The author has the final say on which findings and corrections appear. "
-              "Grades reflect all assessed main claims." if reader else "Private comparison · Review required")
+              "Each check describes a separate aspect of the evidence." if reader else "Private comparison · Review required")
     count = str(record["main_claims"]) + (" main claim" if record["main_claims"] == 1 else " main claims")
     s = ['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
          '<meta name="robots" content="noindex,nofollow"><title>Does It Hold Up? · Evidence</title>',

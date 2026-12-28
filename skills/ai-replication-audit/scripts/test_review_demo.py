@@ -1,6 +1,7 @@
 """Integration checks use one simulated questionnaire and fresh reader folders."""
 from pathlib import Path
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -48,7 +49,7 @@ class ReviewedExportTests(unittest.TestCase):
             self.assertNotIn("Each group had 500 respondents", body)
             self.assertNotIn("responses.json", body)
         evidence = (self.root / "Audit/P001/index.html").read_text("utf8")
-        for label in ("Reproducibility · A</b>", "Robustness · Open", "Rigor · A</b>", "8.17 points", "simulated reviews"):
+        for label in ("Reproducibility · Reproduced</b>", "Robustness · Undetermined", "Rigor · Supported</b>", "8.17 points", "simulated reviews"):
             self.assertIn(label, evidence)
         self.assertIn("Difference in support", (self.root / "Papers/P001/Errata.md").read_text("utf8"))
         self.assertEqual((self.root / "scorecard.png").read_bytes(), (old / "scorecard.png").read_bytes())
@@ -71,7 +72,24 @@ class ReviewedExportTests(unittest.TestCase):
             self.assertIn("Labeling issues", errata)
             self.assertIn("The caption says seven points. The two shares differ by eight percentage points.", errata)
             with Image.open(root / "scorecard.png") as image:
-                self.assertIn("Reproducibility A, Robustness Open, Rigor A, Overall Open.", image.text["Description"])
+                self.assertIn("Reproducibility Reproduced, Robustness Undetermined, Rigor Supported.", image.text["Description"])
+
+    def test_withheld_explanation_hides_judgment_across_reader_outputs(self):
+        shutil.copytree(self.root / "Papers/P001", self.paper)
+        detail = self.links["2024 Transit survey"]["claims"]["C1"]
+        detail["reason_items"][0] = ["q1"]  # Declined in the saved review.
+        self.rebuild()
+        for name in ("index.html", "Audit/P001/index.html"):
+            text = (self.out / name).read_text(encoding="utf8")
+            self.assertIn("Withheld", text)
+            self.assertNotIn("Reproduced", text)
+            if name == "index.html":
+                totals = text.split("<thead>", 1)[1].split("</thead>", 1)[0]
+                self.assertEqual(re.findall(r"<strong>(\d+)</strong>", totals), ["1", "0", "0", "2"])
+        with Image.open(self.out / "scorecard.png") as image:
+            self.assertIn("Reproducibility Withheld, Robustness Undetermined, Rigor Supported",
+                          image.text["Description"])
+        self.assertNotIn("withheld", self.card["papers"][0]["claims"][0])
 
     def test_old_attachments_and_mixed_revisions_block_every_output(self):
         old = self.root / "Internal/previous/Papers/P001"

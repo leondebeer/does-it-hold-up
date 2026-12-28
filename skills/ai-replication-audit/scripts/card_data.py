@@ -1,24 +1,40 @@
 """The small, reviewed scorecard extract shared by the PNG and the dashboard."""
+from collections import Counter
 from datetime import date
 import re
 from urllib.parse import unquote, urlsplit
 
 from check_trace import need
-from score_points import check_ids, portfolio, score
+from score_points import ASSESSMENTS, DIMENSIONS, assessments, check_ids, score
 
-LABELS = ("Reproducibility", "Robustness", "Rigor", "Overall")
+LABELS = ("Reproducibility", "Robustness", "Rigor")
 QUESTIONS = ("Can the original estimates be recovered?",
              "Is the result stable across analyses?",
              "Do the conclusions follow?")
-TOOL_URL = "https://github.com/alexkustov/does-it-hold-up"
+TOOL_URL = "https://github.com/leondebeer/does-it-hold-up"
 TOOL_LABEL = "Get the audit tool to see if your research holds up:"
 MATERIALS_PREFIX = "Errata and updated replication materials for "
-REPLICATION_RULE = ("A result is considered to be fully replicated if it's reproducible, robust, "
-                    "and rigorous, scoring a B or better on each criterion.")
-GRADE_KEY = (("A/A−", "Holds up"), ("B", "Some caveats"), ("C", "Major caveats"),
-             ("D", "Partial support"), ("F", "Little support"))
-LEGEND = {"full": "Fully replicated", "partial": "Partially replicated",
-          "failed": "Not replicated", "open": "Open"}
+SCOPE_NOTE = "Each check describes the evidence for a claim. A sensitive estimate can be reported accurately."
+
+
+def public_labels(claim):
+    labels = assessments(claim)
+    hidden = claim.get("withheld", [])
+    need(isinstance(hidden, list) and all(d in DIMENSIONS for d in hidden),
+         "Identify the checks with withheld explanations")
+    return ["Withheld" if dim in hidden else value
+            for dim, value in zip(DIMENSIONS, labels, strict=True)]
+
+
+def assessment_counts(claims):
+    """Count claims within each check. Never average or rank distinct judgments."""
+    columns = zip(*(public_labels(c) for c in claims), strict=True)
+    cells = []
+    for dim, column in zip(DIMENSIONS, columns, strict=True):
+        counts = Counter(column)
+        order = (*ASSESSMENTS[dim], "Undetermined", "Not classified", "Withheld")
+        cells.append([f"{counts[v]} {v}" if len(column) > 1 else v for v in order if counts[v]])
+    return cells
 
 
 def check(value, required, optional=()):
@@ -156,22 +172,14 @@ def paper_rows(data, rows, *, solo=False):
 
 
 def _display_group(rows, label):
-    """Show outcomes by status, without exposing which joint paper earned each dot."""
-    scores = portfolio(rows)
-    n = scores["fully_replicated"]
-    marks = [k for k in LEGEND for _ in range(n[k])]
-    alt = ", ".join(f"{n[k]} {text.lower()}" for k, text in LEGEND.items() if n[k])
+    """Expose only pooled counts for joint work, never joint titles or claim order."""
+    claims = [c for paper, _ in rows for c in paper["claims"]]
     unit = "solo paper" if label == "Solo-authored" else "paper"
     papers = f"{len(rows)} {unit}" + ("s" if len(rows) != 1 else "")
-    claim = "selected claim" if label == "Selected claims" else "claim"
-    if n["main"] == 1:
-        title = f"1 {claim} in {papers} · {LEGEND[marks[0]]}"
-    else:
-        prep = "across" if len(rows) > 1 else "in"
-        title = f"{n['full']} of {n['main']} {claim}s fully replicated {prep} {papers}"
-        if n["open"]:
-            title += f" · {n['open']} open"
-    return dict(label=label, scores=scores, marks=marks, headline=title, alt=alt)
+    noun = "selected claim" if label == "Selected claims" else "claim"
+    prep = "across" if len(rows) > 1 else "in"
+    title = f"{len(claims)} {noun}{'s' if len(claims) != 1 else ''} {prep} {papers}"
+    return dict(label=label, cells=assessment_counts(claims), headline=title, count=len(claims))
 
 
 def scorecard_groups(data, rows, *, solo=False):
@@ -210,8 +218,11 @@ def checked(data):
              "Identify each paper as solo or coauthored before displaying any titles.")
         need(isinstance(p["claims"], list), "Supply a list of main results.")
         for c in p["claims"]:
-            check(c, ("code", "points", "main"), ("marks",))
+            check(c, ("code", "points", "main"), ("marks", "assessments", "withheld"))
             need(c["main"] is True, "Supply all main results only.")
-        rows.append((p, score(dict(p, id=str(i)))))
+        summary = score(dict(p, id=str(i)))
+        for claim in p["claims"]:
+            public_labels(claim)
+        rows.append((p, summary))
     check_ids([{"id": p["year"] + " " + p["name"]} for p, _ in rows], "id")
     return sorted(rows, key=lambda item: item[0]["year"], reverse=True)

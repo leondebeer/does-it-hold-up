@@ -34,13 +34,17 @@ Before rerunning the analysis, list the expected results, acceptable rounding di
 
 ### R1 · Reproducibility
 
-Follow the original instructions. State whether the analysis starts with raw data, a prepared file or published figures. Match each estimate to the correct model, sample, unit and measure of uncertainty. Compare results at the precision the paper reports. Even when the numbers match, independently reconstruct critical calculations and check exclusions, missing values, denominators, variable definitions and how the data files were combined. Reproducing a calculation can reveal that it measured something different from what the paper described.
+Follow the original instructions. State whether the analysis starts with raw data, a prepared file or published figures. Match each estimate to the correct model, sample, unit and measure of uncertainty. Check whether differences between figures, tables and text reflect different analysis samples or handling of missing data. Keep unexplained differences open for verification. Compare results at the precision the paper reports. Even when the numbers match, independently reconstruct critical calculations and check exclusions, missing values, denominators, variable definitions and how the data files were combined. Reproducing a calculation can reveal that it measured something different from what the paper described.
 
 ### R2 · Robustness
 
 Identify choices that could plausibly change the answer. Where feasible, try two or three consequential alternatives, first separately and then in combinations justified in the plan. Compare estimates and intervals in the same units. A change in statistical significance alone tells little about the size of the difference. Treat a change of population, intervention or outcome as a separate research question.
 
+Explain which choices change direction, size, precision or the practical decision. Use the planned criterion for a consequential difference and show the uncertainty. An estimate can be sensitive even when the researchers made reasonable choices and described the uncertainty accurately.
+
 ### R3 · Rigor of inference
+
+Independently locate the most prominent claim, supporting result and strongest relevant qualification in the Discussion, Limitations or recommendations for future research. Keep their page references together. Distinguish what the authors propose to test next from what they claim to have established. Credit honest qualifications and clearly marked conjecture. If a headline or recommendation still overreaches, identify the exact wording and explain how the reader’s takeaway changes. Do not charge for the same sensitivity again under rigor when the authors already draw the appropriate conclusion. Evaluate the evidence available at publication and keep later evidence separate.
 
 Compare the paper's exact words with what the design can establish about the population, time period, size and cause of an effect. Check precision and statistical power. Test comparisons directly, accounting for any dependence between estimates. A statistically significant estimate in one group and an insignificant estimate in another can be consistent with no difference between them. Give the strongest defensible reading of the paper and explain the smallest change needed to make the claim accurate.
 
@@ -97,7 +101,13 @@ First ask whether the author agrees with the finding in light of the evidence. A
 
 Preserve earlier responses and reopen affected questions when evidence or proposals change. Reassess a grade only when new evidence or a better-supported interpretation warrants a change. Record the reason and date privately. Alert the author privately to verified errors that could affect how others use a result, including a secondary finding.
 
-## 7. Calculate the grades and replication marks
+## 7. Record the three assessments
+
+Report one judgment and the supporting evidence for each check. **Reproducibility** can be Reproduced, Qualified or Not reproduced. **Robustness** can be Robust, Robust with qualifications, Sensitive or Unstable. **Rigor** can be Supported, Qualified or Unsupported. Use **Undetermined** for any check missing decisive evidence. A legitimate difference between analyses can coexist with a supported interpretation.
+
+For robustness, distinguish a finding that survives the planned tests from one that survives within a stated limit, one whose important features depend on the analysis, and one for which credible analyses give incompatible answers. Explain which assumption matters. Resolve different descriptions even if the reviewers assigned identical points.
+
+**Private diagnostics.** Keep the following points, averages and historical replication marks in the private record only. They are provisional reviewer judgments. Never infer a descriptive assessment from a cutoff or use combined labels in reader reports.
 
 For each main claim, assign one of the listed point values to each check. Explain the judgment using the evidence. An issue's label, the work a correction takes and the availability of a public replication package carry no automatic point values.
 
@@ -117,7 +127,7 @@ For each main claim, assign one of the listed point values to each check. Explai
 
 **Letters.** For an average, use the highest grade whose minimum the mean reaches. The minimum averages in the table already include the one-point allowance. Apply it only when displaying a letter.
 
-**Replication marks.** Each dot describes one claim tested with the original data. Apply the first matching rule.
+**Legacy replication marks for private comparisons.** Each dot describes one claim tested with the original data. Apply the first matching rule.
 
 1. **Not replicated** if any score is zero.
 2. **Open** if any check is unresolved.
@@ -130,7 +140,7 @@ Count each main claim once, including open claims. A strong average can coexist 
 
 Prepare all files from the same reviewed evidence and decisions. Keep the full record and revision history private. State the scope, date and method version in the report and identify who performed the checks. Include only material the author approved for readers.
 
-- **Scorecard and dashboard.** Link each displayed claim to the approved account of the research question, evidence and remaining uncertainty. Include coauthored work only in the overall averages and claim counts. Show the author what readers could infer by comparing those totals with the solo results. If the comparison would reveal more than the author intends, offer a version covering solo papers alone.
+- **Scorecard and dashboard.** Present the three descriptive assessments side by side. Count main claims within each check and link each visible result to its evidence. Withhold an assessment if its supporting explanation is private. Keep every claim in scope. Include coauthored work only in the aggregate and check what a reader could deduce by comparing totals. Offer a solo-only export where necessary.
 - **Errata.** Date each paper's errata. Say which main findings hold and what needs qualification. Define reproducibility, robustness and rigor of inference in plain language. List major issues first, then minor issues, then labeling issues. Name the checks affected by each issue. Give the original claim and location, the problem, the correction and its consequence. Keep grades and review history separate.
 - **Replication materials.** Use **Replication** for a first package assembled from author files and **Updated replication** for a revision of a verified public deposit. Include permitted originals and mark minimal edits in the original programming language. If reuse rights are unclear, link to the source where possible and include only changes cleared for sharing. Omit restricted data. Document access, file versions, gaps in historical coverage, software and how to rerun the analysis. Test twice in fresh copies and compare results with the audit. Identify any steps that could not run.
 

@@ -7,16 +7,15 @@ import re
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from PIL import Image
 import render_card
-from card_data import GRADE_KEY, REPLICATION_RULE, scorecard_groups
+from card_data import SCOPE_NOTE, scorecard_groups
 
 from check_record import compare, errata, numeric
 from check_trace import digest, local_file, read
 from dashboard import build, html, exports
-from paper_pages import controls
+from paper_pages import controls, front_page
 from check_designs import CATALOG, assess
 from demo import example, ASSETS
 from render_card import checked, render, save_card, save_png
@@ -30,7 +29,7 @@ def description(source):
 
 
 def chart_text(page):
-    """Read only the grades table. Evidence and corrections retain their numbers."""
+    """Read only the assessments table. Evidence and corrections retain their numbers."""
     chart = re.search(r'<section class="chart">(.*?)</section>', page, re.S)[1]
     return " ".join(re.sub(r"<[^>]+>", " ", chart).split())
 
@@ -41,19 +40,21 @@ class AuditTests(unittest.TestCase):
             json.loads((ASSETS / f"example_{name}.json").read_text(encoding="utf-8"))
             for name in ("plan", "checks", "card")]
 
-    def assert_letters_only(self, text):
-        """Years and claim counts are public. Raw scores and asterisks stay off the card."""
+    def assert_descriptions_only(self, text):
+        """Counts are public. Raw points, marks and composite verdicts are private."""
         text = re.sub(r"\b\d{4}[a-z]?\b", "", text)
         text = re.sub(r"\b\d+(?= (?:of |(?:selected )?claims?\b|(?:solo )?papers?\b|"
-                      r"fully replicated|partially replicated|not replicated|open\b))", "", text)
-        self.assertNotRegex(text, r"\d|\*")
+                      r"Reproduced|Robust|Supported|Sensitive|Unstable|Not |Undetermined|Unsupported|Qualified|Withheld))",
+                      "", text)
+        self.assertNotRegex(text, r"(?i)fully replicated|partially replicated|not replicated|overall|\d{2,}|\*")
 
     def test_each_card_uses_its_own_author_claims_years_and_key(self):
         from paper_pages import header, scorecard, paper_row
         for count, name in [(2, "Val Lee"), (7, "María de la Cruz")]:
             solo = self.card["papers"][0]
             joint = dict(solo, year="2020", authorship="coauthored", name="Private paper")
-            joint["claims"] = [dict(solo["claims"][0], code=f"F{j}", points=[0, 80, 80])
+            joint["claims"] = [dict(solo["claims"][0], code=f"F{j}", points=[0, 80, 80],
+                                    assessments=["Not reproduced", "Sensitive", "Qualified"])
                                for j in range(count)]
             data = dict(self.card, author=name, papers=[solo, joint],
                         materials_url=f"https://example.org/papers-{count}")
@@ -63,21 +64,22 @@ class AuditTests(unittest.TestCase):
             for text in (page, alt):
                 self.assertIn(name, text)
                 self.assertIn(f"example.org/papers-{count}", text)
-                self.assertIn(f"1 of {count+1} claims fully replicated across 2 papers", text)
-                self.assertIn(REPLICATION_RULE, text)
+                self.assertIn(f"{count+1} claims across 2 papers", text)
+                self.assertIn(SCOPE_NOTE, text)
                 self.assertNotIn("Private paper", text)
-                for g, meaning in GRADE_KEY:
-                    self.assertIn(f"{g} {meaning}", re.sub(r"<[^>]+>", "", text))
-            self.assertEqual(page.count('class="bead full"'), 2)
-            self.assertEqual(page.count('class="bead failed"'), count)
-            self.assertIn("1 claim in 1 solo paper · Fully replicated", render(data, solo=True)[1])
+                self.assertIn(f"{count} Not reproduced", text)
+                self.assertIn(f"{count} Sensitive", text)
+                self.assertIn(f"{count} Qualified", text)
+            self.assertIn(f'class="verdict limited">{count} Sensitive</b>', page)
+            self.assertIn(f'class="verdict changed">{count} Not reproduced</b>', page)
+            self.assertIn("1 claim in 1 solo paper", render(data, solo=True)[1])
             result = paper_row(dict(paper=dict(solo, year="2024b"), entry={}, id="x", items=[],
                                     summary=rows[0][1]), 0)
             self.assertIn('class="paperYear">2024b</span>', result)
             self.assertLess(result.index("2024b"), result.index("Transit survey"))
             self.assertIn('</small><span class="paperYear">', result)
 
-    def test_long_titles_wrap_at_the_same_size_and_large_groups_grow(self):
+    def test_long_titles_wrap_and_large_groups_count_claims(self):
         for title in ("Shortest", "A longer title " * 18, "x" * 105):
             lines, size = render_card._title_lines(title)
             self.assertEqual(size, render_card.TITLE_SIZE)
@@ -87,8 +89,9 @@ class AuditTests(unittest.TestCase):
         joint["claims"] = [dict(joint["claims"][0], code=f"C{i}") for i in range(299)]
         self.card["papers"].append(joint)
         groups = scorecard_groups(self.card, checked(self.card))[1]
-        self.assertEqual([len(g["marks"]) for g in groups], [300, 1])
-        self.assertGreaterEqual(render(self.card)[0].height-small, 15*16)
+        self.assertEqual([g["count"] for g in groups], [300, 1])
+        self.assertGreater(render(self.card)[0].height, small)
+        self.assertIn("300 Reproduced", render(self.card)[1])
 
     def test_single_png_embeds_unicode_description(self):
         image = Image.new("RGB", (4, 4))
@@ -104,21 +107,57 @@ class AuditTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "fresh PNG"):
                 save_card(image, alt, path)
 
-    def test_png_legend_keeps_every_replication_status(self):
-        # Verify the symbols drawn, not just the accessible description. A card
-        # without a failed claim still needs the crossed circle in its key.
-        draw_dot = render_card._Card.dot
-        for points, status in [([90, 100, 100], "full"), ([70, 100, 100], "partial"),
-                               ([0, 100, 100], "failed"), ([None, 100, 100], "open")]:
-            with self.subTest(points=points):
-                self.card["papers"][0]["claims"][0]["points"] = points
-                with patch.object(render_card._Card, "dot", autospec=True, side_effect=draw_dot) as draw:
-                    _, alt = render(self.card)
-                legend = ["full", "partial", "failed"] + (["open"] if status == "open" else [])
-                self.assertEqual([call.args[-1] for call in draw.call_args_list], [status, status, *legend])
-                self.assertIn("Solid circle = Fully replicated. Half circle = Partially replicated. "
-                              "Crossed circle = Not replicated.", alt)
-                self.assertEqual("Empty circle = Open." in alt, status == "open")
+    def test_public_assessment_is_independent_of_numeric_cutoff(self):
+        from paper_pages import scorecard
+        claim = self.card["papers"][0]["claims"][0]
+        claim["assessments"] = ["Reproduced", "Sensitive", "Supported"]
+        outputs = []
+        for score_r2 in (70, 80):
+            claim["points"] = [100, score_r2, 100]
+            html = scorecard(self.card, checked(self.card), [])
+            image, alt = render(self.card)
+            for text in (chart_text(html), alt):
+                self.assertIn("Sensitive", text)
+                self.assertIn("Supported", text)
+                self.assert_descriptions_only(text)
+            outputs.append((front_page(self.card, checked(self.card)), html, image.tobytes(), alt))
+        self.assertEqual(outputs[0], outputs[1])
+        claim["points"][1] = None
+        with self.assertRaisesRegex(ValueError, "robustness assessment"):
+            checked(self.card)
+        del claim["assessments"]
+        self.assertIn("Reproducibility Not classified, Robustness Undetermined, Rigor Not classified",
+                      render(self.card)[1])
+
+    def test_overview_counts_checks_in_each_scope_without_naming_joint_papers(self):
+        solo = self.card["papers"][0]
+        joint = dict(solo, name="Private title", authorship="coauthored", claims=[
+            dict(code="C1", main=True, points=[80, 80, 80],
+                 assessments=["Qualified", "Robust with qualifications", "Unsupported"]),
+            dict(code="C2", main=True, points=[70, 70, None],
+                 assessments=["Not reproduced", "Sensitive", "Undetermined"]),
+            dict(code="C3", main=True, points=[100, 80, 100])])
+        self.card["papers"].append(joint)
+        page = front_page(self.card, checked(self.card))
+        self.assertNotIn("Private title", page)
+        self.assertNotIn(solo["name"], page)
+        self.assertIn("Blue marks a qualification", page)
+        self.assertIn("Maroon indicates", page)
+        both, alone = re.findall(r'<table class="tally".*?</table>', page, re.S)
+        self.assertIn("12 checks", both)
+        self.assertEqual(re.findall(r"<strong>(\d+)</strong>", both), ["3", "3", "2", "4"])
+        self.assertEqual(re.findall(r'<td class="\w+">(\d+)</td>', both),
+                         "1 1 1 1  1 2 0 1  1 0 1 2".split())
+        self.assertIn("3 checks", alone)
+        self.assertEqual(re.findall(r"<strong>(\d+)</strong>", alone), ["3", "0", "0", "0"])
+
+    def test_assessments_match_verified_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/"demo"
+            example(out, handoff=False)
+            self.card["papers"][0]["claims"][0]["assessments"][1] = "Unstable"
+            with self.assertRaisesRegex(ValueError, "assessments differ"):
+                html(self.card, read(out/"links.json"), reviewed(out/"claims.json"))
 
     def test_external_titles_require_explicit_pilot_and_scope(self):
         row = self.card["papers"][0]
@@ -141,7 +180,7 @@ class AuditTests(unittest.TestCase):
             self.assertIn("Selected claims.", alt)
             self.assertIn("Selected papers.", alt)
             self.assertIn("Transit survey.", alt)
-            self.assertEqual(alt.count("Claims in order."), 6)
+            self.assertEqual(alt.count("survey. Reproducibility"), 6)
             self.assertNotIn("Solo-authored", alt)
             self.assertNotIn("self-audit", alt)
             self.assertNotIn("0000-0000-0001-2344", alt)
@@ -151,7 +190,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(set(images), {"all-all-compact", "all-all-roomy"})
         for variant in images.values():
             png = BytesIO(base64.b64decode(variant["png"].split(",")[1]))
-            self.assertEqual(description(png).count("Claims in order."), 6)
+            self.assertEqual(description(png).count("survey. Reproducibility"), 6)
 
     def test_historical_import_identifies_unverified_review(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -255,7 +294,7 @@ class AuditTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"Keep reproducibility open"):
                 reviewed(out/"claims.json")
             ledger = read(out/"claims.json")
-            ledger["papers"][0]["claims"][0].update(points=[None]*3,marks=["O"])
+            ledger["papers"][0]["claims"][0].update(points=[None]*3,marks=["O"], assessments=["Undetermined"]*3)
             (out/"claims.json").write_text(json.dumps(ledger),encoding="utf-8")
             self.assertEqual(reviewed(out/"claims.json")[self.plan["paper"]][1]["coverage"]["checked"],0)
 
@@ -291,8 +330,8 @@ class AuditTests(unittest.TestCase):
             alt = description(fresh/"scorecard.png")
             self.assertNotIn(status, alt)
             self.assertNotIn(status, (fresh/"index.html").read_text(encoding="utf-8"))
-            self.assertIn("Claims in order. Meets all three checks.", alt)
-            self.assertNotIn("Empty circle = Open.", alt)
+            self.assertIn("Robustness Robust, Rigor Supported.", alt)
+            self.assertNotIn("Undetermined", alt)
             self.assertEqual(evidence[self.plan['paper']][1]["fully_replicated"]["full"], 1)
 
     def test_record_boundaries(self):
@@ -372,7 +411,8 @@ class AuditTests(unittest.TestCase):
         papers[0]["claims"][0]["points"] = [90, 100, 100]
         for i in range(12):
             papers.append(dict(deepcopy(papers[0]), year=str(2023-i)))
-        papers[-1]["claims"][0].update(points=[0]*3, marks=["F"])
+        papers[-1]["claims"][0].update(points=[0]*3, marks=["F"],
+                                         assessments=["Not reproduced", "Unstable", "Unsupported"])
         papers[-1]["name"] = "Earliest survey"
         summary = portfolio(checked(self.card))
         self.assertEqual(summary["fully_replicated"]["full"], 12)
@@ -382,17 +422,17 @@ class AuditTests(unittest.TestCase):
         all_img, full = render(self.card)
         recent_img, recent = render(self.card, recent=True)
         for alt in (full, recent):
-            self.assertIn("Solo-authored. Reproducibility B, Robustness A−, Rigor A−, Overall A−.", alt)
-            self.assertIn("Crossed circle = Not replicated.", alt)
-            self.assertIn("12 of 13 claims fully replicated across 13 solo papers", alt)
-            self.assert_letters_only(alt)
+            self.assertIn("Solo-authored. Reproducibility 12 Reproduced / 1 Not reproduced", alt)
+            self.assertNotIn("Overall", alt)
+            self.assertIn("13 claims across 13 solo papers", alt)
+            self.assert_descriptions_only(alt)
         self.assertLess(recent_img.height, all_img.height)
-        self.assertEqual(full.count("Claims in order."), 13)
-        self.assertEqual(recent.count("Claims in order."), 5)
+        self.assertEqual(full.count("survey. Reproducibility"), 13)
+        self.assertEqual(recent.count("survey. Reproducibility"), 5)
         self.assertIn("Earliest survey.", full)
         self.assertNotIn("Earliest survey.", recent)
-        self.assertIn("Claims in order. Not replicated.", full)
-        self.assertNotIn("Claims in order. Not replicated.", recent)
+        self.assertIn("Earliest survey. Reproducibility Not reproduced", full)
+        self.assertNotIn("Earliest survey. Reproducibility Not reproduced", recent)
 
     def test_authorship_is_explicit_before_real_titles_are_used(self):
         self.card["scope"] = "Author-led review"
@@ -404,7 +444,7 @@ class AuditTests(unittest.TestCase):
                 checked(self.card)
         p["authorship"] = "coauthored"
         _, alt = render(self.card)
-        self.assertIn("All papers. Reproducibility A, Robustness A, Rigor A, Overall A.", alt)
+        self.assertIn("All papers. Reproducibility Reproduced, Robustness Robust, Rigor Supported.", alt)
         self.assertNotIn("Coauthored", alt)
         self.assertNotIn("Solo-authored", alt)
         self.assertNotIn("Solo papers", alt)
@@ -434,7 +474,7 @@ class AuditTests(unittest.TestCase):
                 self.assertLess(output.index("All papers"), output.index("Solo-authored"))
                 self.assertLess(output.index("Solo-authored"), output.index("Transit survey"))
                 self.assertNotIn("Solo papers", output)
-                self.assert_letters_only(output)
+                self.assert_descriptions_only(output)
             for output in (page, alt):
                 for value in ("Confidential title", "unlisted.html", "Hidden detail", "Unshared feedback"):
                     self.assertNotIn(value, output)
@@ -448,9 +488,9 @@ class AuditTests(unittest.TestCase):
             self.assertIn('aria-expanded="true"', page)
             self.assertIn('id="soloList" role="group" aria-labelledby="soloHeading"', page)
             card = page.split('<section id="scorecard"', 1)[1]
-            self.assertLess(card.index("Do the conclusions follow?"), card.index(REPLICATION_RULE))
-            self.assertLess(card.index(REPLICATION_RULE), card.index("Average grades"))
-            self.assertLess(card.index("Transit survey"), card.index('class="gradeKey"'))
+            self.assertLess(card.index("Do the conclusions follow?"), card.index(SCOPE_NOTE))
+            self.assertLess(card.index(SCOPE_NOTE), card.index("Assessments by claim"))
+            self.assertLess(card.index("Transit survey"), card.index('class="methodLink"'))
             solo_page = html(self.card, links, evidence, solo=True)
             self.assertNotIn('<button type="button" data-scope="solo"', solo_page)
             for dashboard in (page, solo_page):
@@ -479,7 +519,7 @@ class AuditTests(unittest.TestCase):
             ledger = read(out / "claims.json")
             links = read(out / "links.json")
             joint = dict(deepcopy(self.card["papers"][0]), name="Private", authorship="coauthored")
-            joint["claims"][0]["points"] = [60, 60, None]
+            joint["claims"][0].update(points=[60, 60, None], assessments=["Qualified", "Sensitive", "Undetermined"])
             self.card["papers"].append(joint)
             key = "Confidential identifier"
             plan = dict(self.plan, paper=key)
@@ -492,7 +532,7 @@ class AuditTests(unittest.TestCase):
             ledger["papers"].append(dict(joint, id=key, plan="joint/plan.json", review_mode="demo"))
             links["2024 Private"] = {"id": key}
             (out / "claims.json").write_text(json.dumps(ledger), encoding="utf-8")
-            # Bounds belong to the reviewed record, outside the letters-only card.
+            # Bounds belong to the reviewed record, outside the public card.
             records = reviewed(out / "claims.json")
             self.assertEqual(records[key][1]["reproducibility"]["grade"], "D")
             self.assertEqual(records[key][1]["robustness"]["grade"], "D")
@@ -521,12 +561,13 @@ class AuditTests(unittest.TestCase):
                     self.assertEqual(output.count("All papers"), int(not solo))
                     self.assertIn("Solo-authored", output)
                     self.assertNotIn("Solo papers", output)
-                    self.assert_letters_only(output)
+                    # A single-claim card includes the numerical evidence alongside its judgments.
+                    self.assert_descriptions_only(output.replace("8.17 percentage points", ""))
                 self.assertNotIn("printed locations open", page)
                 self.assertNotIn("Printed locations", page)
                 self.assertNotIn("Possible scores", chart_text(page))
-                self.assertEqual('class="status open">Open' in page, not solo)
-                self.assertEqual("Empty circle = Open." in alt, not solo)
+                self.assertEqual("Undetermined" in chart_text(page), not solo)
+                self.assertEqual("Undetermined" in alt, not solo)
                 self.assertEqual(len(images), 2 if solo else 4)
                 for name, image in images.items():
                     self.assertEqual(set(image), {"png"})
@@ -537,21 +578,22 @@ class AuditTests(unittest.TestCase):
                     self.assertNotIn("Coauthored", text)
                     include_joint = not solo and name.startswith("all-")
                     self.assertEqual("All papers." in text, include_joint)
-                    self.assertEqual("Empty circle = Open." in text, include_joint)
+                    self.assertEqual("Undetermined" in text, include_joint)
                 if solo:
                     self.assertEqual((dest / "scorecard.png").read_bytes(), solo_png)
                     self.assertEqual(alt, solo_text)
                     self.assertNotIn("across 2 papers", page)
                 else:
                     self.assertEqual(page.count('class="chartRow groupRow aggregate"'), 1)
-                    self.assertIn("All papers. Reproducibility B, Robustness B, Rigor Open, Overall Open.", alt)
-                    self.assertIn("All papers Reproducibility B Robustness B Rigor Open Overall Open", chart_text(page))
-                    self.assertIn("Solo-authored. Reproducibility A, Robustness A, Rigor A, Overall A.", alt)
-                    self.assertIn("Some checks are still open.", alt)
+                    self.assertIn("All papers. Reproducibility 1 Reproduced / 1 Qualified, Robustness 1 Robust / 1 Sensitive, Rigor 1 Supported / 1 Undetermined.", alt)
+                    self.assertIn("All papers Reproducibility 1 Reproduced 1 Qualified Robustness 1 Robust 1 Sensitive Rigor 1 Supported 1 Undetermined", chart_text(page))
+                    self.assertIn("Solo-authored. Reproducibility Reproduced, Robustness Robust, Rigor Supported.", alt)
+                    self.assertIn("1 Undetermined", alt)
                     variant = images["solo-all-compact"]
                     solo_png = base64.b64decode(variant["png"].split(",")[1])
                     solo_text = description(BytesIO(solo_png))
             joint["claims"][0]["points"][2] = 80
+            joint["claims"][0]["assessments"][2] = "Supported"
             with self.assertRaisesRegex(ValueError, "scores differ"):
                 html(self.card, links, reviewed(out / "claims.json"), solo=True)
 
@@ -592,18 +634,18 @@ class AuditTests(unittest.TestCase):
 
     def test_open_grades_and_bounds(self):
         p = self.card["papers"][0]
-        p["claims"][0].update(points=[None]*3, marks=["O"])
+        p["claims"][0].update(points=[None]*3, marks=["O"], assessments=["Undetermined"]*3)
         summary = checked(self.card)[0][1]
         self.assertEqual(summary["overall"]["grade"], "Open")
         self.assertEqual(summary["fully_replicated"]["possible_full"], [0, 1])
         _, alt = render(self.card)
         self.assertIn("Awaiting evidence", alt)
-        self.assertIn("Claims in order. Open.", alt)
-        self.assertIn("Empty circle = Open.", alt)
-        self.assertIn("Crossed circle = Not replicated.", alt)
-        self.assert_letters_only(alt)
+        self.assertIn("Reproducibility Undetermined", alt)
+        self.assertIn("Robustness Undetermined", alt)
+        self.assertNotIn("Overall", alt)
+        self.assert_descriptions_only(alt)
         self.assertEqual(fraction(summary["fully_replicated"]), "0–1/1")
-        p["claims"][0].update(points=[100,None,100],marks=["Y"])
+        p["claims"][0].update(points=[100,None,100],marks=["Y"], assessments=["Reproduced","Undetermined","Supported"])
         summary = portfolio(checked(self.card))
         self.assertEqual(summary["fully_replicated"]["full"], 0)
         self.assertEqual(summary["overall"]["grade"], "Open")
@@ -630,32 +672,37 @@ class AuditTests(unittest.TestCase):
             self.assertIn('href="Papers/P001/Replication/README.md">Replication', page)
             report = (out/"Audit/P001/index.html").read_text(encoding="utf-8")
             self.assertIn('href="../../Papers/P001/Replication/README.md"', report)
-            self.assertIn("Reproducibility · 100", report)
+            self.assertIn("Reproducibility · Reproduced", report)
+            self.assertNotIn("Reproducibility · 100", report)
             self.assertEqual(read(records/"claims.json")["papers"][0]["claims"][0]["points"], [100, 100, 100])
             self.assertIn('href="Papers/P001/Errata.pdf">Errata PDF', page)
             self.assertNotIn('href="Internal/', page)
-            self.assertIn("Solo-authored Reproducibility A Robustness A Rigor A Overall A", chart_text(page))
-            self.assertIn("2024 Transit survey Reproducibility A Robustness A Rigor A Overall A", chart_text(page))
-            self.assert_letters_only(chart_text(page))
+            self.assertIn("Transit survey 2024 · Solo-authored", chart_text(page))
+            self.assertIn("Open claim and evidence", chart_text(page))
+            for value in ("Reproduced", "Robust", "Supported"):
+                self.assertIn(value, chart_text(page))
+            self.assertIn("8.17 percentage points", chart_text(page))
+            self.assertNotIn("Reproducibility · 100", chart_text(page))
             self.assertNotIn('class="fraction"', page)
             self.assertNotIn('class="raw"', page)
             self.assertNotIn("<sup>", page)
-            self.assertEqual(re.findall(r'<dt>\w+ <b>([^<]+)</b></dt>', page), ["A", "A", "A"])
+            self.assertEqual(re.findall(r'<dt>\w+ <b>([^<]+)</b></dt>', page), ["Reproduced", "Robust", "Supported"])
             self.assertNotIn("3 of 3 checked · 0 open", page)
             self.assertIn("The author has the final say", page)
             self.assertIn("Protocol version · " + self.card["version"], page)
             self.assertEqual(read(records/"errata.json")["corrections"][0]["issue"], "E1")
-            self.assertEqual(page.count("One dot per main result"), 1)
-            key = re.search(r'<div class="legend">(.*?)</div></div>', page, re.S)[1]
-            self.assertEqual(re.findall(r'class="status (\w+)">([^<]+)', key),
-                             [("full", "Fully replicated"), ("part", "Partially replicated"),
-                              ("fail", "Not replicated")])
+            self.assertNotRegex(page, r"(?i)fully replicated|partially replicated|not replicated|overall grade")
+            self.assertIn("Open claim and evidence", page)
             self.assertIn('href="#method"', page)
             self.assertIn('id="method"', page)
             self.assertEqual(page.count('class="threeQ"'), 2)
-            self.assertEqual(page.count('class="gradeA"'), 16)
+            self.assertNotIn('class="gradeA"', page)
             self.assertNotIn('class="gradeA−"', page)
-            self.assertEqual(page.count('class="brand"'), 2)
+            self.assertEqual(page.count('class="brand"'), 3)
+            self.assertIn('id="overview" class="view" data-name="Audit overview"', page)
+            self.assertIn('href="#scorecard">View scorecard', page)
+            self.assertIn('id="scorecard" class="view" hidden', page)
+            self.assertIn('href="#overview">← Audit overview', page)
             self.assertNotIn('data-threshold', page)
             self.assertNotIn('id="papers"', page)
             self.assertIn('href="Audit/P001/index.html"', page)
@@ -668,7 +715,7 @@ class AuditTests(unittest.TestCase):
             self.assertEqual((out/"Internal/P001/first-output/sensitivity.txt").read_text(),"8.17 percentage points")
             targets = set(re.findall(r' id="([^"]+)"', page))
             self.assertTrue(set(re.findall(r'href="#([^"]+)"', page)) <= targets)
-            for element in ("paperLink", "dot full", "flag"):
+            for element in ("paperLink", "claimLink", "flag"):
                 self.assertRegex(page, f'class="{element}" href="#paper-')
             images = json.loads(re.search(r'id="images">([^<]+)</script>', page)[1])
             self.assertEqual(set(images), {"all-all-compact", "all-all-roomy"})

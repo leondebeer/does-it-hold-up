@@ -1,5 +1,6 @@
 """Build a private scorecard, linked paper pages and PNG from verified evidence."""
 import argparse
+from copy import deepcopy
 from html import escape
 from io import BytesIO
 from itertools import product
@@ -7,14 +8,14 @@ import json
 from pathlib import Path
 import re
 
-from card_data import check, check_public_text, checked, paper_rows
+from card_data import LABELS, check, check_public_text, checked, paper_rows, public_labels
 from check_package import checked_root
 from check_record import render as evidence_page
 from disclosure import check_text, for_readers, saved_papers
 from check_trace import distinct, local_file, need, read, regular_file, text
-from paper_pages import ASSETS, anchor, catalogue, controls, handoff_links, header, paper_page, scorecard, uri
+from paper_pages import ASSETS, anchor, catalogue, controls, front_page, handoff_links, header, paper_page, scorecard, uri
 from render_card import ImageTooTall, render, save_card, save_png
-from score_points import grade, reviewed
+from score_points import DIMENSIONS, assessments, reviewed
 from export_paper import eligible
 from receipts import receipt, snapshot
 
@@ -34,6 +35,10 @@ def prepare(rows, links, evidence, records=None, out=None, *, pilot=False, ledge
         points, source = evidence[key]
         need(points == {c["code"]: c["points"] for c in p["claims"]},
              "Dashboard claims or scores differ from the reviewed ledger")
+        need(all("withheld" not in c for c in p["claims"]),
+             "Only the saved author review can withhold a check")
+        need(source["assessments"] == {c["code"]: assessments(c) for c in p["claims"]},
+             "Dashboard assessments differ from the reviewed ledger")
         need(source.get("authorship", p["authorship"]) == p["authorship"],
              "Reconcile authorship with the reviewed ledger")
         if not pilot and p["authorship"] == "coauthored":
@@ -103,13 +108,15 @@ def prepare(rows, links, evidence, records=None, out=None, *, pilot=False, ledge
         items = []
         for claim in p["claims"]:
             code = claim["code"]
-            detail = entry["claims"][code]
+            detail = dict(entry["claims"][code])
+            if reviewed_entry and "withheld" in detail:
+                claim["withheld"] = [DIMENSIONS[i] for i in detail.pop("withheld")]
             check(detail, ("name", "reasons"), ("description", "quote", "location", "estimates"))
             reasons = detail["reasons"]
             need(isinstance(reasons, list) and len(reasons) == 3 and all(map(text, reasons))
                  and all(text(v) for k, v in detail.items() if k not in ("reasons", "estimates")),
                  "Supply a result name and one explanation per question")
-            items.append(dict(detail, code=code, points=points[code], target=token + "-" + anchor(code)[6:]))
+            items.append(dict(detail, code=code, assessments=public_labels(claim), target=token + "-" + anchor(code)[6:]))
         if reviewed_entry:
             report = dict(record, paper=entry["title"], scope=entry.get("scope", record["scope"]))
             pending[reviewed_target] = evidence_page(
@@ -127,52 +134,55 @@ def prepare(rows, links, evidence, records=None, out=None, *, pilot=False, ledge
 
 
 def reader_reasons(entry, items):
-    """Show the same reviewed explanations and letters without private reviewer text or points."""
+    """Show the same reviewed explanations and assessments without private reviewer text or points."""
     lines = ["<h2>Assessment by claim</h2>", "<p>" + escape(entry["roles"]) + "</p>"]
     for item in items:
         lines.append("<h3>" + escape(item["code"] + " · " + item["name"]) + "</h3>")
         if item.get("location"):
             lines.append("<p>" + escape(item["location"]) + "</p>")
-        for label, score, reason in zip(("Reproducibility", "Robustness", "Rigor"),
-                                        item["points"], item["reasons"]):
-            lines.append(f"<p><b>{label} · {grade(score)}</b> {escape(reason)}</p>")
+        for label, value, reason in zip(LABELS, item["assessments"], item["reasons"], strict=True):
+            lines.append(f"<p><b>{label} · {value}</b> {escape(reason)}</p>")
     return "".join(lines)
 
 
 def document(data, rows, pages, images):
     pilot = data.get('review') == 'external-pilot'
     panel = controls(len(pages), 0 < len(pages) < len(rows), pilot=pilot)
-    content = header(data) + scorecard(data, rows, pages)
+    content = header(data) + front_page(data, rows) + scorecard(data, rows, pages)
     notice = "" if pilot else ("<p>The author has the final say on which findings and corrections appear. "
-                               "Grades reflect all assessed main claims.</p>")
+                               "Withheld explanations also withhold the associated judgment.</p>")
     if len(pages) > 1:
         content += catalogue(pages, pilot=pilot)
     content += "".join(paper_page(page, pages, data) for page in pages)
-    content += f"""<section id="method" class="view" data-name="How the grades work" hidden>
-    <nav><a href="#scorecard">← Scorecard</a></nav><h1>How the grades work</h1>{notice}
-    <p>Each selected claim has equal weight within its paper. Each paper has equal weight in the average.
-    The overall grade uses the mean of the three unrounded scores.</p>
-    <p>A begins at 95, A− at 90, B at 80, C at 70 and D at 60. Lower scores earn F.
-    An average within one point of a cutoff earns the higher grade. Individual checks receive no allowance.</p>
-    <p>A solid dot means all three checks reached B or better. A split dot means at least one fell short.
-    A zero on any check means the result did not replicate. A dotted circle marks an open check.
-    An average stays open while evidence is missing.</p></section>"""
+    content += f"""<section id="method" class="view" data-name="How to read the checks" hidden>
+    <nav><a href="#scorecard">← Scorecard</a></nav><h1>How to read the checks</h1>{notice}
+    <p>Each main claim counts once per check. Reviewers assess the original calculation,
+    sensitivity to defensible alternatives and the wording of the conclusion separately.</p>
+    <p>Robust means the finding survives the tested alternatives. Robust with qualifications
+    means the main answer survives with a specific limit. Sensitive means a consequential part
+    depends on an analytical choice. Unstable means credible alternatives yield incompatible answers.</p>
+    <p>Undetermined means decisive evidence is missing. Not classified means an earlier record
+    has no descriptive assessment. Neither establishes an error. Withheld means the supporting
+    explanation is private.</p></section>"""
     ids = re.findall(r'\bid="([^"]+)"', content)
     check_public_text(content)
     need(len(ids) == len(set(ids)), "Repeated dashboard ID")
     need(set(re.findall(r'href="#([^"]+)"', content)) <= set(ids), "Unresolved dashboard link")
     css = (ASSETS / "dashboard.css").read_text(encoding="utf-8")
     theme = (ASSETS / "dashboard-theme.css").read_text(encoding="utf-8")
+    face = uri((ASSETS / "Newsreader-600.woff2").read_bytes(), "font/woff2")
+    license_text = (ASSETS / "Newsreader-OFL.txt").read_text(encoding="utf-8")
+    css = css.replace("NEWSREADER_URL", face) + "\n/* " + license_text + " */"
     js = "\n".join((ASSETS / name).read_text(encoding="utf-8")
                    for name in ("dashboard.js", "dashboard-theme.js"))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="date" content="{escape(data['date'])}">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Does It Hold Up? · Scorecard</title><style>{css}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Does It Hold Up? · Audit overview</title><style>{css}</style>
 <style id="dashboard-theme" media="screen">{theme}</style></head>
-<body>{panel}<main>{content}</main><script type="application/json" id="images">{json.dumps(images)}</script>
+<body><main>{panel}{content}</main><script type="application/json" id="images">{json.dumps(images)}</script>
 <script>{js}</script></body></html>"""
 
 
@@ -234,6 +244,7 @@ def build(data, links, out, ledger, *, solo=False):
     need(out.is_dir(), "Use an existing private output directory")
     records = {}
     evidence = reviewed(ledger, records=records)
+    data = deepcopy(data)  # Apply disclosure to this export only, including all embedded PNGs.
     rows = checked(data)
     pending = {}
     snapshots = {}

@@ -1,80 +1,10 @@
 /* Included after the dashboard styles in a screen-only stylesheet. */
-.settings .choices.theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-
-/* Keep the page frame and site navigation independent of the local choice. */
-body.dashboard-dark {
-  color-scheme: dark;
-  --page: #1e2030;
-  --surface: #272a3b;
-  --ink: #f1eee7;
-  --blue: var(--ink);
-  --muted: #bcbcb6;
-  --hair: #424455;
-  --line: #a6a69f;
-  --control-edge: #747878;
-  --light: #292c3c;
-  --pale: #29383e;
-  --sky: #90bdce;
-  --sage: #a2b78b;
-  --rust: #dc9677;
+body.dashboard-dark{
+ color-scheme:dark;
+ --ink:#e5eff1;--muted:#adc2ca;--page:#102027;--paper:#192e37;--soft:#223f49;--hair:#36515b;
+ --accent:#8fe1d0;--link:#93e1d1;--deep:#1b4352;--focus:#83d8fc;
+ --good:#8ae0c2;--blue:#8dc5ff;--orange:#ffb36e;--change:#ffa4be;--open:#c2ced4;
 }
-body.dashboard-dark:not(.fittingCard), .dashboard-dark .band { background: var(--page) }
-.dashboard-dark main :is(header, .listTop, .chartHead, .sectionHead, .repairs),
-.dashboard-dark #scorecard .keyBlock[data-zone="bottom"] { border-color: var(--line) }
-.dashboard-dark #scorecard .keyBlock[data-zone="bottom"]:not(:empty) { border-bottom-color: var(--hair) }
-.dashboard-dark #scorecard .keyBlock[data-zone="bottom"]:empty + .scope { border-top-color: var(--line) }
-
-/* Keep the embedded artwork and its original dimensions. */
-.dashboard-dark header .venn { filter: invert(1) hue-rotate(180deg); mix-blend-mode: lighten }
-.dashboard-dark .brand {
-  filter: url(#dashboard-wordmark);
-  mask: radial-gradient(circle closest-side, black 95%, transparent 100%) left / 16.97% 100% no-repeat,
-        linear-gradient(black 0 0) right / 81% 100% no-repeat;
-}
-
-@media (min-width:1120px) {
-  .dashboard-dark .settings { background: var(--surface) }
-}
-.dashboard-dark .settings .panel { background: var(--surface) }
-.dashboard-dark .settings .scopeSwitch { background: transparent }
-:where(.dashboard-dark) .settings .choices,
-:where(.dashboard-dark) .settings .output :is(a, button) {
-  background: var(--page);
-  border-color: var(--control-edge);
-}
-.dashboard-dark .settings .choices button[aria-pressed=true] { background: #e5e3db; color: var(--page) }
-.dashboard-dark .settings :is(button, a):focus-visible,
-.dashboard-dark main nav select:focus-visible {
-  outline: 2px solid var(--sky);
-  outline-offset: 2px;
-}
-.dashboard-dark main nav select { border-color: var(--control-edge) }
-.dashboard-dark main nav option { color: var(--ink); background: var(--light) }
-
-/* The unfilled half of a mark uses the surrounding surface. */
-.dashboard-dark .dots .part, .dashboard-dark .status.part::before {
-  background: linear-gradient(to right, var(--rust) 50%, transparent 50%);
-}
-.dashboard-dark #scorecard .tally .bead:is(.partial, .open),
-.dashboard-dark .dots .open, .dashboard-dark .status.open::before { background: transparent }
-.dashboard-dark #scorecard .tally .bead.failed::before,
-.dashboard-dark #scorecard .tally .bead.failed::after { background: var(--page) }
-.dashboard-dark .dots .fail, .dashboard-dark .status.fail::before,
-.dashboard-dark .legend .fail::before { color: var(--page) }
-
-/* Profiles, expanded claims, corrections and pinned mobile table headers. */
-.dashboard-dark .profileIntro h2, .dashboard-dark .profileLimit b, .dashboard-dark .fix strong,
-.dashboard-dark .chartRow .quad .avg .raw, .dashboard-dark .stats .letters .avg .raw,
-.dashboard-dark p.gradeNote { color: var(--muted) }
-.dashboard-dark .item .result .finding { color: #d6d6d0 }
-.dashboard-dark .item .related summary, .dashboard-dark .repairs .published summary { color: var(--sky) }
-.dashboard-dark .repairBody .fix strong { color: var(--sage) }
-.dashboard-dark .avg sup, .dashboard-dark p.gradeNote b { color: var(--rust) }
-.dashboard-dark .explainAvg { background: var(--pale) }
-.dashboard-dark .repair:target { background: #2c2421 }
-@media (max-width:780px) {
-  .dashboard-dark .repairs .compare tr th:first-child { background: var(--page) }
-  .dashboard-dark .repairs .repair:target .compare tr th:first-child { background: #2c2421 }
-  .dashboard-dark .repairs .compare thead tr th:first-child,
-  .dashboard-dark .repairs .repair:target .compare thead tr th:first-child { background: var(--pale) }
-}
+.dashboard-dark header .venn{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.dashboard-dark .brand{filter:url(#dashboard-wordmark)}
+.dashboard-dark .panel{box-shadow:0 15px 55px #030e1699}

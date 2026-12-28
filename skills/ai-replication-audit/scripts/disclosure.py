@@ -191,11 +191,16 @@ def for_readers(entry, record, root, paper_text, *, collection=None):
             need(isinstance(reasons, list) and isinstance(sources, list) and len(sources) == len(reasons) == 3,
                  "Map the three explanations to the review items in reason_items")
             visible = []
-            for keys, reason in zip(sources, reasons):
+            withheld = []
+            for index, (keys, reason) in enumerate(zip(sources, reasons)):
                 need(isinstance(keys, list) and all(isinstance(k, str) and k in rows and
                      rows[k]["claim"] == code for k in keys), "Check the sources of each claim explanation")
                 approved = all(k in allowed and not hidden.intersection(items[k]) for k in keys)
+                if not approved:
+                    withheld.append(index)
                 visible.append(reason if approved else "See the evidence available for this claim.")
+            if withheld:
+                checked["withheld"] = withheld
             checked["reasons"] = visible
         clean["claims"][code] = checked
     for row in record["occurrences"]:

@@ -10,6 +10,30 @@ from check_record import compare
 from check_trace import local_file, need, read, regular_file
 
 POINTS = (0, 40, 60, 70, 80, 90, 95, 100)
+# Reviewers choose these descriptions independently of their provisional points.
+ASSESSMENTS = {
+    "reproducibility": ("Reproduced", "Qualified", "Not reproduced"),
+    "robustness": ("Robust", "Robust with qualifications", "Sensitive", "Unstable"),
+    "rigor": ("Supported", "Qualified", "Unsupported"),
+}
+
+
+def check_assessment(dim, value, points):
+    allowed = ("Undetermined",) if points is None else ASSESSMENTS[dim]
+    need(value in allowed, f"Check the {dim} assessment against the available evidence")
+
+
+def assessments(claim):
+    """Earlier records carry no descriptive verdict. Do not infer one from a cutoff."""
+    if "assessments" not in claim:
+        return ["Undetermined" if v is None else "Not classified" for v in claim["points"]]
+    labels = claim["assessments"]
+    need(isinstance(labels, list) and len(labels) == 3, "Give one assessment for each check")
+    for dim, value, points in zip(DIMENSIONS, labels, claim["points"], strict=True):
+        check_assessment(dim, value, points)
+    return labels
+
+
 REVIEW_STATUS = {
     "full": "Independent reviews reconciled",
     "historical": "Historical audit · independent review unverified",
@@ -188,6 +212,7 @@ def reviewed(ledger, *, records=None, only=None):
         main = {c["code"]: c["points"] for c in p["claims"] if c["main"]}
         need(set(main) == set(record["main_ids"]),
              "Reconcile main claim IDs with the frozen plan. Keep open claims in the denominator.")
+        labels = {c["code"]: assessments(c) for c in p["claims"] if c["main"]}
         previous = (local_file(ledger.parent, p["previous_design"], ".json")
                     if "previous_design" in p else None)
         mode = p.get("review_mode", "full")
@@ -208,10 +233,15 @@ def reviewed(ledger, *, records=None, only=None):
             result = reconcile(frozen, *reports, design=design, checks=checks)
             need(not result["needs_third"], "Review incomplete. Resolve reviewer disagreements before transferring scores")
             for code, points in main.items():
-                for dim, value in zip(DIMENSIONS, points):
+                for dim, value, label in zip(DIMENSIONS, points, labels[code], strict=True):
                     final = result["items"][f"{code}/{dim}"]["final"]
                     expected = None if final is None else final["points"]
                     need(value == expected, f"Check the reconciled judgment for {p['id']} {code}/{dim}")
+                    expected_label = ("Undetermined" if expected is None
+                                      else final.get("assessment", "Not classified"))
+                    need(label == expected_label,
+                         f"Check the reconciled assessment for {p['id']} {code}/{dim}")
+        summary["assessments"] = labels
         returned = {c for r in record["occurrences"] if r["status"] != "open" for c in r["claims"]}
         need(all(points[0] is None or code in returned for code, points in main.items()),
              "Keep reproducibility open until at least one occurrence has evidence")

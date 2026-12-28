@@ -1,12 +1,14 @@
 # Does It Hold Up?
 
+This fork adapts [Alexander Kustov’s original project](https://github.com/alexkustov/does-it-hold-up). It keeps numerical judgments private and reports the evidence for each claim under three separate checks.
+
 We all make mistakes. How often, though, do we go back and check whether any of them made it into our published work before someone brings it up? I put together this tool to make it easier for you to do a *good-faith* audit of your own research with the help of AI.
 
 For instance, you can attach a PDF of one of your papers and the appendix to a regular chat and ask the following:
 
 ```text
 Can you do a good-faith AI audit of this paper for me, following
-the audit algorithm here? https://github.com/alexkustov/does-it-hold-up
+the audit algorithm here? https://github.com/leondebeer/does-it-hold-up
 
 Let's go over the main claims of the paper together first.
 ```
@@ -19,10 +21,8 @@ Apart from the usual checking of whether your results are reproducible and robus
 
 So you get to see all of this, side by side, in a private questionnaire after two AI reviewers have gone over your paper independently (with a third one adjudicating disagreements). You can agree, disagree or suggest something else. Importantly, you get the last word on what to correct and what to share.
 
-As a side benefit, you end up with updated replication files and errata for any corrections you make, along with a personal scorecard like the one below. If you have your own website, you can also put the interactive version there ([here's mine](https://alexanderkustov.org/publications/audit/)).
+The fictional example below shows why the checks are separate. The eight-point survey difference reproduces. A caption needs correction. The authors accurately describe the respondents, but the missing interview breakdown leaves one planned robustness check open. The reviewer can acknowledge all three facts without assigning the paper a single grade.
 
-Just to give you an idea of how to read this thing, take Paper 2 in the fictitious example below. All three results are reproducible and robust enough by my lights (a B or above). It's the interpretation of the third one that I would take issue with, hence the half-filled dot.
-
-![Fictional scorecard for A. Researcher. Across four papers, 9 of 12 claims fully replicated, two partially replicated and one did not replicate.](docs/scorecard.png)
+![Fictional transit survey. The estimate reproduced, robustness is undetermined, and the interpretation is supported.](docs/scorecard.png)
 
 [Full audit algorithm](skills/ai-replication-audit/ALGORITHM.md) · [Setup instructions](INSTALL_FOR_AI.md) · [Method credits](NOTICE.md)

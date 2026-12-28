@@ -6,7 +6,7 @@ from pathlib import Path
 from check_designs import adjacent_design, specific
 from check_record import compare, token
 from check_trace import digest, distinct, need, read, regular_file, text
-from score_points import DIMENSIONS, check_point
+from score_points import DIMENSIONS, check_assessment, check_point
 
 SEVERITIES = ("Major issue", "Minor issue", "Labeling error")
 
@@ -15,6 +15,8 @@ def finding(key, row, issue, expected, replacement=False):
     """Compare the judgment, keeping the evidence separately for each reviewer."""
     field = "severity" if issue else "points"
     fields = {field, "interpretation"}
+    if not issue and isinstance(row, dict) and "assessment" in row:
+        fields.add("assessment")
     if not replacement:
         fields.add("evidence")
     if issue:
@@ -38,6 +40,9 @@ def finding(key, row, issue, expected, replacement=False):
             result["affects"] = sorted(affected)
     else:
         check_point(value, key, allow_open=not replacement)
+        if "assessment" in fields:
+            check_assessment(key.rsplit("/", 1)[1], row["assessment"], value)
+            result["assessment"] = row["assessment"]
     return result
 
 

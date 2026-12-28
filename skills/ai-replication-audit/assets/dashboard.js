@@ -65,11 +65,16 @@
       toggleSolo.setAttribute('aria-expanded', String(toggleSolo.getAttribute('aria-expanded') !== 'true'));
     };
   }
-  const wide = matchMedia('(min-width:1120px)');
   const disclosure = one('.settings .disclosure');
-  const setPanel = () => { disclosure.open = wide.matches; };
-  wide.addEventListener('change', setPanel);
-  setPanel();
+  document.addEventListener('click', event => {
+    if (!disclosure.contains(event.target)) disclosure.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && disclosure.open) {
+      disclosure.open = false;
+      one('summary', disclosure).focus();
+    }
+  });
 
   // Only the scorecard uses a single Letter sheet. Preserve the user's view
   // and measure the actual selected rows again on every print.
@@ -108,10 +113,11 @@
 
   function show() {
     let target = document.getElementById(location.hash.slice(1));
-    if (!target || !target.matches('.view,.item,.repair')) target = one('#scorecard');
+    if (!target || !target.matches('.view,.item,.repair')) target = one('#overview');
     const active = target.closest('.view');
     for (const el of panels) el.hidden = el !== active;
-    one('.settings').hidden = active.id !== 'scorecard';
+    one('.settings').hidden = !['overview', 'scorecard'].includes(active.id);
+    disclosure.open = false;
     if (target.matches('details.repair')) target.open = true;
     const select = one('select', active);
     if (select) select.value = active.id;

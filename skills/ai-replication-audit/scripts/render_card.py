@@ -1,28 +1,22 @@
 """Draw a local, accessible PNG from the same reviewed extract as the dashboard."""
 import argparse
 from functools import lru_cache
-from math import ceil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
-from card_data import (GRADE_KEY, LABELS, LEGEND, MATERIALS_PREFIX, QUESTIONS, REPLICATION_RULE,
-                       TOOL_LABEL, TOOL_URL, checked, masthead, materials, scorecard_groups)
+from card_data import (LABELS, MATERIALS_PREFIX, QUESTIONS, SCOPE_NOTE, TOOL_LABEL, TOOL_URL,
+                       assessment_counts, checked, masthead, materials, scorecard_groups)
 from check_trace import read
-from score_points import DIMENSIONS, outcome
 
 WIDTH = 1456
 SCALE = 2
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 WORDMARK = ASSETS / "pbd.png"
 INK, MUTED, HAIR = "#2E2E2E", "#6B6960", "#E7E3DA"
-OLIVE, RUST = "#7E8E67", "#BF7558"
-CENTERS = (724, 958, 1148, 1326)
-STATUSES = {"full": "Meets all three checks", "partial": "Falls short on a check",
-            "failed": "Not replicated", "open": "Open"}
-
-
+CENTERS = (702, 992, 1281)
+CELL_WIDTHS = (222, 335, 214)
 TITLE_SIZE = 22
 
 
@@ -76,18 +70,8 @@ def _pixels(*xy):
     return tuple(round(v * SCALE) for v in xy)
 
 
-def _grid(count):
-    """Keep claim dots legible even when a title needs more than one line of dots."""
-    available = 350
-    step = min(29, max(16, available // max(count, 1)))
-    while step > 12 and ceil(count / (available // step)) * step > 48:
-        step -= 1
-    columns = available // step
-    return step, columns, ceil(count / columns) * step
-
-
-def _statuses(paper):
-    return [outcome(c["points"]) for c in paper["claims"] if c["main"]]
+def _cell_height(cells):
+    return 32 + 30 * max(map(len, cells))
 
 
 class ImageTooTall(ValueError):
@@ -159,27 +143,6 @@ class _Card:
         self.pen.text(_pixels(x, y), value, font=font, fill=fill, anchor=align+"s")
         return _width(value, size, style)
 
-    def dot(self, x, y, r, status):
-        box = _pixels(x-r, y-r, x+r, y+r)
-        if status == "full":
-            self.pen.ellipse(box, OLIVE)
-        elif status == "partial":
-            self.pen.ellipse(box, "white", RUST, width=min(2*SCALE, round(r*SCALE/3)))
-            self.pen.pieslice(box, 90, 270, fill=RUST)
-        elif status == "failed":
-            self.pen.ellipse(box, RUST)
-            d = r * .44
-            for k in (1, -1):
-                self.line(x-d, y-k*d, x+d, y+k*d, "white", max(1, r*.22))
-        else:
-            self.pen.ellipse(box, "white", MUTED, width=round(r*SCALE/4))
-
-    def dots(self, statuses, center, x=233):
-        step, columns, height = _grid(len(statuses))
-        for i, status in enumerate(statuses):
-            row, col = divmod(i, columns)
-            self.dot(x + col*step, center - height/2 + (row+.5)*step, step*.383, status)
-
     def questions(self, height):
         self.start(height)
         center = height/2
@@ -230,20 +193,16 @@ class _Card:
     def table_header(self, height):
         self.start(height)
         y = height/2
-        self.write(self.left, y+9, "Average grades", 28, "headline", width=528)
-        for x, name, space in zip(CENTERS, LABELS, (212, 176, 110, 130), strict=True):
-            overall = name == "Overall"
-            self.write(x, y+9, name, 23, "bold" if overall else "medium",
-                       INK if overall else MUTED, "m", width=space)
+        self.write(self.left, y+9, "Assessments by claim", 28, "headline", width=528)
+        for x, name, space in zip(CENTERS, LABELS, CELL_WIDTHS, strict=True):
+            self.write(x, y+9, name, 23, "medium", MUTED, "m", width=space)
         self.finish(INK)
 
-    def grades(self, y, summary, group):
-        for x, key in zip(CENTERS, (*DIMENSIONS, "overall"), strict=True):
-            value = summary[key]["grade"]
-            last = key == "overall"
-            size = 23 if value == "Open" else (35 if last or group else 33)
-            self.write(x, y, value, size, "bold" if last else "medium",
-                       MUTED if value == "Open" else INK, "m", width=99, center=True)
+    def assessments(self, y, cells):
+        for x, values, width in zip(CENTERS, cells, CELL_WIDTHS, strict=True):
+            top = y - (len(values)-1)*15
+            for i, value in enumerate(values):
+                self.write(x, top+i*30, value, 22, "medium", INK, "m", width=width, center=True)
 
     def group(self, height, group, recent=""):
         self.start(height)
@@ -257,11 +216,7 @@ class _Card:
             self.pen.line(_pixels(x, mid-4, x+7, mid+3, x+14, mid-4), MUTED, 3*SCALE, joint="curve")
             if recent:
                 self.write(self.left, mid+32, recent, 19, "medium", MUTED, width=218, center=True)
-        top = height/2 - (ceil(len(group["marks"])/20)-1)*8
-        for j, status in enumerate(group["marks"]):
-            r, c = divmod(j, 20)
-            self.dot(274+c*16, top+r*16, 6, status)
-        self.grades(height/2, group["scores"], True)
+        self.assessments(height/2, group["cells"])
         self.finish(HAIR)
 
     def section(self, height, label, recent):
@@ -272,11 +227,9 @@ class _Card:
             self.write(self.right, y, recent, 24, "medium", MUTED, "r")
         self.finish(INK)
 
-    def paper(self, height, paper, summary, lines, size, last, *, year_under_journal=False):
+    def paper(self, height, paper, cells, lines, size, last, *, year_under_journal=False):
         self.start(height)
-        statuses = _statuses(paper)
-        grid_height = _grid(len(statuses))[2]
-        base = height/2 - 8 - (len(lines)-1)*15 - (grid_height-29)/2
+        base = height/2 - 8 - (len(lines)-1)*15
         journal = self.left
         if year_under_journal:
             # Reduce the indent if a wider journal abbreviation would touch the title.
@@ -291,45 +244,12 @@ class _Card:
         self.pen.line(_pixels(x, y-15, x+7, y-8, x, y-1), MUTED, 3*SCALE, joint="curve")
         self.write(journal if year_under_journal else 146, (base if year_under_journal else y)+32.5,
                    paper["year"], 20, "medium", MUTED, width=70, center=True)
-        self.dots(statuses, y+18+grid_height/2, x=157 if year_under_journal else 233)
-        self.grades(height/2, summary, False)
+        self.assessments(height/2, cells)
         self.finish(INK if last else HAIR)
-
-    def key(self, height, has_open):
-        self.start(height)
-        y = height/2
-        fields = [k for k in LEGEND if k != "open" or has_open]
-        lead = "One dot per main result"
-        for size in range(24, 15, -1):
-            lengths = [40 + _width(LEGEND[k], size) for k in fields]
-            spacing = (self.span - _width(lead, size, "medium") - sum(lengths))/len(fields)
-            if spacing >= 20:
-                break
-        x = self.left + self.write(self.left, y+8, lead, size, "medium")
-        for key, size_x in zip(fields, lengths):
-            x += spacing
-            self.dot(x+12, y, size/2, key)
-            self.write(x+40, y+8, LEGEND[key], size)
-            x += size_x
-        self.finish()
-
-    def grade_key(self, height):
-        self.start(height)
-        for size in range(23, 15, -1):
-            lengths = [_width(g, size, "bold")+9+_width(t, size) for g, t in GRADE_KEY]
-            spacing = (self.span-sum(lengths))/(len(lengths)-1)
-            if spacing >= 12:
-                break
-        x = self.left
-        for (grade, text), length in zip(GRADE_KEY, lengths, strict=True):
-            end = x + self.write(x, height/2, grade, size, "bold", center=True)
-            self.write(end+9, height/2, text, size, center=True)
-            x += length + spacing
-        self.finish()
 
     def definition(self, height):
         self.start(height)
-        self.write(self.left, height/2, REPLICATION_RULE, 22, width=self.span, center=True)
+        self.write(self.left, height/2, SCOPE_NOTE, 22, width=self.span, center=True)
         self.finish(HAIR)
 
     def footer(self, height, lines):
@@ -360,13 +280,11 @@ class _Card:
         self.finish()
 
 
-def _alt(name, summary, statuses=()):
-    grades = ", ".join(f"{label} {summary[label.lower()]['grade']}" for label in LABELS)
+def _alt(name, cells):
+    checks = ", ".join(f"{label} {' / '.join(values)}"
+                       for label, values in zip(LABELS, cells, strict=True))
     stop = "" if name.endswith((".", "!", "?")) else "."
-    text = f"{name}{stop} {grades}."
-    if statuses:
-        text += " Claims in order. " + ". ".join(STATUSES[k] for k in statuses) + "."
-    return text
+    return f"{name}{stop} {checks}."
 
 
 def render(data, *, locations="", solo=False, recent=False, roomy=False):
@@ -377,26 +295,24 @@ def render(data, *, locations="", solo=False, recent=False, roomy=False):
     # A title limit never changes the inputs used for the group summaries.
     papers = visible[:5] if recent and not pilot else visible
     hint = "Most recent papers" if len(papers) < len(visible) else ""
-    total = summaries[0]["scores"]
     title = summaries[0]["headline"]
-    has_open = bool(total["fully_replicated"]["open"])
     byline = masthead(data)
     author = data.get("author", "")
     header = 116 if roomy else 98
     table = 94 if roomy else 78
     section = (88 if roomy else 71) if papers and pilot else 0
-    display, checks, band, key, grades = (106, 78, 74, 78, 68) if roomy else (92, 66, 64, 66, 56)
+    display, checks, band = (106, 78, 74) if roomy else (92, 66, 64)
     footer_rows = footer_lines(data, roomy)
     footer = (84 if roomy else 74) + 44*(len(footer_rows)-1)
-    heights = [max(112 if roomy else 94, 24 + 16*ceil(len(g["marks"])/20)) for g in summaries]
+    heights = [max(112 if roomy else 94, _cell_height(g["cells"])) for g in summaries]
     layout = []
-    for p, summary in papers:
+    for p, _ in papers:
         lines, pts = _title_lines(p["name"])
-        grid = _grid(len(_statuses(p)))[2]
-        height = (116 if roomy else 101) + 30*(len(lines)-1) + max(0, grid-29)
-        layout.append((height, p, summary, lines, pts))
+        cells = assessment_counts(p["claims"])
+        height = max((116 if roomy else 101) + 30*(len(lines)-1), _cell_height(cells))
+        layout.append((height, p, cells, lines, pts))
     size = (header + display + checks + band + table + sum(heights) + section
-            + sum(row[0] for row in layout) + key + grades + footer)
+            + sum(row[0] for row in layout) + footer)
     card = _Card(size, roomy)
     card.header(header, byline, author if author and byline.endswith(author) else "")
     card.headline(display, title)
@@ -405,10 +321,10 @@ def render(data, *, locations="", solo=False, recent=False, roomy=False):
     card.table_header(table)
     alt = [f"Does It Hold Up? {byline}.", title + "."]
     alt.extend(f"{label}. {q}" for label, q in zip(LABELS[:3], QUESTIONS, strict=True))
-    alt.extend((REPLICATION_RULE, "Average grades."))
+    alt.extend((SCOPE_NOTE, "Assessments by claim."))
     for height, group in zip(heights, summaries, strict=True):
         card.group(height, group, hint)
-        alt.append(_alt(group["label"], group["scores"]) + " " + group["alt"] + ".")
+        alt.append(_alt(group["label"], group["cells"]))
     if papers:
         if pilot:
             card.section(section, "Selected papers", "")
@@ -417,20 +333,11 @@ def render(data, *, locations="", solo=False, recent=False, roomy=False):
             alt.append(hint + "." if hint else "")
         for i, row in enumerate(layout):
             card.paper(*row, i == len(layout)-1, year_under_journal=True)
-            _, p, summary, _, _ = row
+            _, p, cells, _, _ = row
             name = " ".join(part for part in (p["year"], p.get("abbrev"), p["name"]) if part)
-            alt.append(_alt(name, summary, _statuses(p)))
-    card.key(key, has_open)
-    alt.append("One dot per main result. Solid circle = Fully replicated. "
-               "Half circle = Partially replicated. Crossed circle = Not replicated.")
-    if has_open:
-        alt.append("Empty circle = Open.")
-    card.grade_key(grades)
-    alt.append(". ".join(f"{g} {text}" for g, text in GRADE_KEY) + ".")
-    if not total["overall"]["assessed"]:
+            alt.append(_alt(name, cells))
+    if not any(summary["overall"]["assessed"] for _, summary in (visible if solo else rows)):
         alt.append("Awaiting evidence.")
-    elif total["pending"]:
-        alt.append("Some checks are still open.")
     card.footer(footer, footer_rows)
     source = materials(data)
     if source:

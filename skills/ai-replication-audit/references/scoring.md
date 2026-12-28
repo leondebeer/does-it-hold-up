@@ -1,6 +1,22 @@
-# How the grades and dots work
+# Descriptive assessments and private diagnostics
 
-Use the [reconciled judgments](reviewers.md) for a new full audit. Keep the numerical judgments and their evidence in the private ledger. A **grade** summarizes one check or the average across all three. A **dot** tells the reader whether one main result met the threshold on every check. The scorecard calls each distinct main claim a result.
+## Descriptive assessments
+
+Choose the words from the evidence before considering points. Give one explanation per check. A small caption correction that leaves the analysis intact is consistent with Reproduced. Do not infer intent from any assessment.
+
+| Check | Descriptions |
+|---|---|
+| Reproducibility | Reproduced if the reported calculation is recovered, Qualified if a substantive restriction or reconstruction is needed, Not reproduced if verified evidence shows the result cannot be recovered. |
+| Robustness | Robust when the finding survives defensible alternatives. Robust with qualifications when the central answer holds within a specific limit. Sensitive when direction, magnitude, precision or a practical decision materially depends on a choice. Unstable when credible alternatives support incompatible answers. |
+| Rigor | Supported when the claim fits the evidence, Qualified when it needs narrowing, Unsupported when the evidence cannot justify the stated conclusion. |
+
+Use **Undetermined** and null points for a check that depends on unavailable evidence or an unresolved disagreement. A blocked rerun alone cannot establish failure. Keep the same three positions in the review, ledger, description and scorecard. Earlier records without descriptions show **Not classified** for known scores. Never guess a classification from the number.
+
+For each new main claim include an `assessments` array in both the private ledger and the reviewed card extract. Copy the final reviewer descriptions in reproducibility, robustness and rigor order. For example, `["Reproduced", "Sensitive", "Supported"]` can describe a result whose magnitude depends on a model choice that the authors clearly acknowledge. A different description at the same score is a disagreement.
+
+## Private scoring only
+
+Use the [reconciled judgments](reviewers.md) for a new full audit. The remaining numerical rules preserve comparability with earlier private ledgers. Do not publish letters, overall marks, point thresholds or fractions of claims labelled replicated. The public card counts each main claim once within each separate check.
 
 ## Score each main claim once per question
 
@@ -38,9 +54,9 @@ The minimum averages in the table already include a one-point allowance. A mean 
 - **Paper.** For each check, average the scores of all main results, counting each once. Overall is the mean of those three averages.
 - **Group.** Average the unrounded paper scores for each column. Each paper counts equally, even if one has more results. Calculate the group before limiting the list of titles.
 
-## Replication marks
+## Private replication marks
 
-Apply the first matching rule to the three scores for a result. Always include Fully replicated, Partially replicated and Not replicated in the legend. Add Open when needed.
+Apply the first matching rule to the three scores for a result. Keep all four categories private.
 
 | Scores | Outcome |
 |---|---|
@@ -61,9 +77,9 @@ Save the previous version, evidence links and reasons for every change. When com
 
 ## Worked example
 
-Three fictional results earn reproducibility scores of 90, 80 and 80. The average is 83.3. Robustness averages 86.7 and rigor 73.3. The paper earns a B overall (81.1). The first and third results reach 80 on all three checks. The second earns 60 on rigor, so the scorecard shows two solid dots and one half dot.
+Three fictional results earn reproducibility scores of 90, 80 and 80. The average is 83.3. Robustness averages 86.7 and rigor 73.3. The paper earns a B overall (81.1). The first and third results reach 80 on all three checks. The second earns 60 on rigor, so the private calculator records two full results and one partial result.
 
-For a real audit, create `claims.json` beside `links.json`. Give each paper its stable `id`, the relative path to its frozen `plan.json`, and an ordered list of distinct claims. Keep that paper's `checks.json` beside its plan. The following example illustrates the format. Use the [reviewed example](../scripts/review_demo.py) to generate a complete working set. List papers newest first. The separate [card extract](sharing.md) needs a verified `authorship` value for each real paper. The three points are reproducibility, robustness and rigor of inference, in that order. Use `null` for an open judgment. Omit `marks` from new records. Keep reasons and references in the full private ledger.
+For a real audit, create `claims.json` beside `links.json`. Give each paper its stable `id`, the relative path to its frozen `plan.json`, and an ordered list of distinct claims. Keep that paper's `checks.json` beside its plan. The following example illustrates the numerical part of the format. Use the [reviewed example](../scripts/review_demo.py) to generate a complete working set. List papers newest first. The separate [card extract](sharing.md) needs a verified `authorship` value for each real paper. The three points are reproducibility, robustness and rigor of inference, in that order. Use `null` for an open judgment. Omit `marks` from new records. Keep reasons and references in the full private ledger.
 
 ```json
 {"papers":[{"id":"Example","authorship":"solo","plan":"example/plan.json",
@@ -74,7 +90,7 @@ For a real audit, create `claims.json` beside `links.json`. Give each paper its 
 ]}]}
 ```
 
-From the skill directory, run `python -B scripts/score_points.py claims.json` to print the calculated scores, bounds, grades and counts as JSON. The private output gives each paper in `papers` and the collection in `all_papers`. It adds `solo_authored` when all papers specify `authorship` and at least one is `solo`. The [scorecard](sharing.md#scorecard-content) shows how many main claims fully replicated, the total claims and papers in scope, letters and dots. Keep raw points, bounds and counts of printed occurrences private.
+From the skill directory, run `python -B scripts/score_points.py claims.json` to print the private scores, bounds, grades and counts as JSON. The [reader scorecard](sharing.md#scorecard-content) uses the reviewed descriptions and claim counts.
 
 The calculator compares the plan digest with the returns, matches each paper and its exact main claim IDs, then reports occurrence coverage. A claim without any returned occurrence stays open for reproducibility. A returned occurrence alone cannot establish that all the evidence supports the score. Review the full evidence before assigning points.
 

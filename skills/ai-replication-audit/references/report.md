@@ -16,7 +16,7 @@ Use the [maintenance guide](maintenance.md). Keep the full inventory and its cou
 
 In one sentence, identify what the successful analysis started from and what was outside that run. For example, “The supplied analysis file reproduced the table, but access limits prevented rebuilding it from the original survey.” If there was no successful run, say where the attempt stopped. Keep inventories and hashes behind the report.
 
-Lead with what held up, what changed for the reader and what remains unknown. Give the citation, audit date, protocol version, audit type, access limits and review roles. Show all three judgments with links to their evidence.
+Lead with what held up, what changed for the reader and what remains unknown. Give the citation, audit date, protocol version, audit type, access limits and review roles. Show all three judgments with links to their evidence. Where relevant, pair a limitation with the authors’ proposed follow-up and cite its location. Distinguish those proposals from the reviewer’s suggested checks.
 
 Repeat this table for each claim. Include its wording and source location above it. Use one row per required check when several apply.
 
@@ -34,7 +34,7 @@ For the evidence record, use `Pass`, `Qualified`, `Fail`, `Unassessed`, `Pending
 
 ## From the report to the paper page
 
-Keep the points, one reason for each check, assessed counts and any bounds in the report. Follow the [scoring guide](scoring.md) for the three letters, the overall grade and each result's replication status. Retain earlier versions and explain changes.
+Keep points, assessed counts and bounds in the private report. Show readers the [three assessments](scoring.md#descriptive-assessments), one approved reason per check and the evidence. Retain earlier versions and explain changes.
 
 For a solo paper, open with the main question and a short answer that makes sense to someone unfamiliar with the study. Identify the comparison, population and timing when they matter. Paraphrase each result neutrally. If a claim needs qualification, say exactly what is uncertain or unsupported and what the evidence still shows. Use numbers in the summary when they change the interpretation. For example, "The two groups differed by four points, but the interval allows either group to lead." Never ask the author to rewrite every claim.
 
@@ -48,7 +48,7 @@ For each remaining discrepancy record the claim ID, publication target, best sup
 
 ## Author review and release
 
-The author has the final say on which findings and corrections appear. Say so in each reader report. Keep the original assessment and all responses in the private record. Omit both the finding and the correction from every reader copy when the author declines either. Keep the same main claims and grades. If the author chooses to share, use the [sharing checklist](sharing.md). A private report is useful on its own.
+The author has the final say on which findings and corrections appear. Say so in each reader report. Keep the original assessment and all responses in the private record. Omit both the finding and the correction from every reader copy when the author declines either. Keep the same main claims and private scores. Withhold a public assessment if its explanation is private. If the author chooses to share, use the [sharing checklist](sharing.md). A private report is useful on its own.
 
 Show the author the report, omissions and proposed disclosures together. Record individual sign-off, date and version. Preserve a dated correction history and require fresh review after substantive changes.
 
