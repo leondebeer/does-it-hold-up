@@ -1,5 +1,7 @@
 # Does It Hold Up?
 
+**Working from publications alone?** Use the [private Journal rules](references/sharing.md#private-journal) to assess what the published evidence supports. Leave reproduction and new robustness tests open. The numerical diagnostics below apply only to the full self-audit.
+
 ## How the self-audit works
 
 This self-audit uses a study's original data to assess each main claim in a quantitative social science paper.

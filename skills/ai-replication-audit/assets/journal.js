@@ -38,6 +38,7 @@ dark(window.matchMedia('(prefers-color-scheme: dark)').matches);
 theme.onclick=()=>dark(!document.body.classList.contains('dashboard-dark'));
 function jump(){
  const item=document.getElementById(location.hash.slice(1));
+ if(item && item.id==='awaiting') item.open=true;
  if(item&&item.classList.contains('entry')){
   group='all';find.value='';apply();item.open=true;
   item.scrollIntoView({block:'start'});
@@ -45,6 +46,9 @@ function jump(){
  }
 }
 window.addEventListener('hashchange',jump);
+document.getElementById('waitLink')?.addEventListener('click',()=>{
+ document.getElementById('awaiting').open=true;
+});
 apply();jump();
 
 // The same explanations serve the overview, filters and individual papers.

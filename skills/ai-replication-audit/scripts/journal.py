@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from check_trace import distinct, need, read, regular_file
+from check_trace import distinct, need, read, regular_file, text
 from paper_pages import ASSETS, brand, footer, tone, uri
 
 
@@ -56,26 +56,40 @@ def scores(status):
     return "".join(parts)
 
 
-def article(p, number, status, folder):
-    pid = p["id"]
-    r = p["ref"]
+def link(url, label):
+    parsed = urlsplit(url)
+    need(parsed.scheme == "https" and parsed.hostname and text(label), "Use a labelled HTTPS link.")
+    return f'<a class="doi" target="_blank" rel="noopener noreferrer" href="{h(url)}">{h(label)}</a>'
+
+
+def reference(r):
     citation = f'{h(r["first"])} <em>{h(r["journal"])}</em>{h(r["last"])}'
     if r.get("doi"):
-        url = urlsplit(r["doi"])
-        need(url.scheme == "https" and url.hostname, "Use an HTTPS citation link.")
-        link = h(r["doi"])
-        citation += f' <a class="doi" target="_blank" rel="noopener noreferrer" href="{link}">{link}</a>'
+        citation += " " + link(r["doi"], r["doi"])
+    return citation
+
+
+def reading_list(pending):
+    return "".join(f'{r["first"]} {r["journal"]}{r["last"]}\n{r.get("doi", "")}\n\n'
+                   for r in pending.values()).encode("utf-8")
+
+
+def article(p, number, status, folder, groups, origin):
+    pid = p["id"]
+    r = p["ref"]
+    citation = reference(r)
     pdf = f"Internal/{pid}/article.pdf"
     available = (folder / pdf).is_file()
     if available:
         regular_file(folder / pdf)
     open_pdf = f'<a href="{pdf}" target="_blank" rel="noopener">Open PDF</a>' if available else ""
+    online = link(p["full_text_url"], "Read full text online") if p.get("full_text_url") else ""
 
     def source(where):
-        page = re.search(r"[0-9]+", where)
+        page = re.match(r"(?:pp?\.?\s*)?([0-9]+)", where.strip(), re.I)
         if not available or not page:
             return h(where)
-        return f'<a class="source" href="{pdf}#page={page[0]}" target="_blank" rel="noopener">PDF {h(where)}</a>'
+        return f'<a class="source" href="{pdf}#page={page[1]}" target="_blank" rel="noopener">PDF {h(where)}</a>'
 
     badge = f'<span class="verify">{FLAG}Worth clarifying</span>' if p["flags"] else ""
     flagclass = " figures" if badge else ""
@@ -102,18 +116,71 @@ def article(p, number, status, folder):
     else:
         evidence = f"""<p class="sample">{h(p['kind'])} · No claims were scored for this publication.</p>
         <div class="note"><h3>Scope of the argument</h3><p>{h(p['caveat'])}</p>{source(p['pp'])}</div>"""
-    return f"""<details class="entry{flagclass}{qual}" id="{pid}">
-    <summary><span class="num"><b>{h(str(r["year"]))}</b><small>Paper {number}</small></span><span class="citation"><span class="copyTitle">{h(p['short'])}</span>{badge}
+    if p.get("comparison"):
+        comparison = p["comparison"]
+        evidence += f"""<div class="note"><h3>Comparison with a meta-analysis</h3>
+        <p>{h(comparison["summary"])} {link(comparison["url"], comparison["label"])}</p></div>"""
+    return f"""<details class="entry{groups}{flagclass}{qual}" id="{pid}">
+    <summary><span class="num"><b>{h(str(r["year"]))}</b><small>Paper {number}</small></span><span class="citation">{origin}<span class="copyTitle">{h(p['short'])}</span>{badge}
     <span class="ref">{citation}</span></span><span class="paperScore">{score}</span>
     <span class="arrow"><svg width="17" height="12" viewBox="0 0 17 12" aria-hidden="true"><path d="M2 2.5l6.5 6.4 6.5-6.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></span></summary>
     <div class="readingPanel">
     <p class="lead">{h(p['lead'])}</p>{flags}{evidence}
-    <div class="bottom">{open_pdf}
+    <div class="bottom">{online}{open_pdf}
     <a href="#{pid}">Link to paper {number}</a><a href="#portfolio">Back to overview</a></div></div></details>"""
 
 
-def document(papers, reviewed, folder):
+def document(papers, reviewed, folder, journal=None):
     need(isinstance(papers, dict) and papers, "Supply a nonempty portfolio keyed by paper ID.")
+    if journal is None:
+        journal = {}
+    need(isinstance(journal, dict), "Supply a Journal settings object.")
+    title = h(journal.get("title", "Research portfolio"))
+    pending = journal.get("awaiting", {})
+    need(isinstance(pending, dict) and papers.keys().isdisjoint(pending),
+         "Keep references awaiting full text separate from reviewed papers.")
+    for pid, ref in pending.items():
+        need(re.fullmatch(r"P[0-9]+", pid) and set(ref) <= {"first", "journal", "last", "year", "doi"},
+             "Use only an ID and citation fields for a reference awaiting full text.")
+    seen = set()
+    for ref in [p["ref"] for p in papers.values()] + list(pending.values()):
+        url = urlsplit(ref.get("doi") or "")
+        if url.hostname in ("doi.org", "dx.doi.org"):
+            doi = url.path.rstrip("/").casefold()
+            need(doi and doi not in seen, "Use one ID per DOI across reviewed and awaiting papers.")
+            seen.add(doi)
+    known = papers.keys() | pending.keys()
+    first = journal.get("first_author", [])
+    cited = journal.get("most_cited", [])
+    for group in (first, cited):
+        need(isinstance(group, list) and (not group or distinct(group) <= known),
+             "Use known paper IDs in each selection.")
+    ranks = {pid: i for i, pid in enumerate(cited, 1)}
+
+    def origin(pid):
+        labels = ["First author"] if pid in first else []
+        if pid in ranks:
+            labels.append(f"Most cited · {ranks[pid]}/{len(cited)}")
+        return f'<span class="origin">{" · ".join(labels)}</span>' if labels else ""
+
+    def tab(name, label, ids):
+        n = len(papers.keys() & set(ids))
+        return f'<button data-group="{name}">{label} ({n})</button>' if n else ""
+
+    tabs = tab("firstAuthor", "First author", first) + tab("highCited", "Most cited", cited)
+    scope = h(journal.get("scope", ""))
+    method = f'<p>{h(journal["method"])}</p>' if journal.get("method") else ""
+    awaiting = ""
+    if pending:
+        scope += " · " if scope else ""
+        scope += f'<a href="#awaiting" id="waitLink">{len(pending)} awaiting full text</a>'
+        refs = "".join(f'<li>{origin(pid)}<span class="ref">{reference(ref)}</span></li>'
+                       for pid, ref in pending.items())
+        download = uri(reading_list(pending), "text/plain;charset=utf-8")
+        awaiting = f"""<details class="scope awaiting" id="awaiting"><summary>Awaiting full text · {len(pending)}</summary>
+        <p>These references contribute no claims or flags. <a href="{download}" download="DOIs-to-find.txt">Download references and available DOIs</a></p>
+        <ul>{refs}</ul></details>"""
+    coverage = f'<div class="coverage">{scope}</div>' if scope else ""
     entries = []
     totals = Counter()
     unscored = focus = 0
@@ -123,7 +190,8 @@ def document(papers, reviewed, folder):
         totals.update(status)
         unscored += not status
         focus += bool(p["flags"])
-        entries.append(article(p, f"{number:02}", status, folder))
+        groups = (" firstAuthor" if pid in first else "") + (" highCited" if pid in ranks else "")
+        entries.append(article(p, f"{number:02}", status, folder, groups, origin(pid)))
 
     def asset(name):
         return (ASSETS / name).read_text(encoding="utf-8")
@@ -139,12 +207,14 @@ def document(papers, reviewed, folder):
     def quantity(n, singular):
         return f"{n} {singular}" + ("" if n == 1 else "s")
 
-    count = (f'{quantity(len(papers), "publication")} · {quantity(len(papers)-unscored, "paper")} assessed'
+    unit = "full text" if journal else "publication"
+    all_label = "full texts" if journal else "publications"
+    count = (f'{quantity(len(papers), unit)} · {quantity(len(papers)-unscored, "paper")} assessed'
              f' · {quantity(totals.total(), "central claim")}')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
-<title>Research portfolio · Does It Hold Up?</title><style>{css}</style><style media="screen">{theme}</style></head>
+<title>{title} · Does It Hold Up?</title><style>{css}</style><style media="screen">{theme}</style></head>
 <body class="folioView"><main id="portfolio"><header>{brand()}<span class="byline">Private publication review</span>
 <div class="actions"><label class="fontChoice">Font
         <select id="journalFont">
@@ -152,33 +222,46 @@ def document(papers, reviewed, folder):
         <option value="serif">Cambria</option><option value="original">Original</option>
         </select></label><button class="action" id="theme">Dark mode</button>
 <button class="action" id="print">Print / PDF</button></div></header>
-<section class="mast"><div><h1>Research portfolio</h1><p>{count}</p></div>
+<section class="mast"><div><h1>{title}</h1><p>{count}</p></div>
 <div class="folio"><span class="stamp">Reviewed <time datetime="{reviewed.isoformat()}">{reviewed.strftime('%d %b %Y')}</time></span>
 <span class="flagText">{FLAG}{quantity(focus, "paper")} with details worth clarifying</span></div></section>
 <section aria-label="All published claims" class="run"><div class="ribbon" aria-hidden="true">{ribbon}</div>
 <div class="counts">{sums}</div></section>
 <div class="notes"><p>Blue marks findings that hold within stated limits. Orange marks a detail worth clarifying. A flag alone does not lower the score.</p>
 <details class="scope method"><summary>How to read the scores</summary>
+{method}
 <p>This private review compares claims with the published evidence. Reproduction and new robustness tests remain open.
 Missing files alone carry no penalty. Read the authors’ limitations and proposals for future research alongside each finding.</p>
+<p>Each main claim counts once, even if a paper appears in both selections. Citation rank and comparisons with meta-analyses give context only. The counts do not grade the researcher.</p>
 <p>A green check means supported as written. A half-filled blue check means the evidence supports a narrower claim.
 A maroon cross marks the number of unsupported claims. Grey marks open questions or unscored publications.</p>
 <p>Orange flags count papers separately. Differences between tables, figures and text may reflect how each analysis handled missing responses.
 The overview always covers the full collection.</p></details></div>
+{coverage}
 <nav class="listTools" aria-label="Browse papers"><div class="order"><h2>Papers</h2><span id="found" aria-live="polite"></span></div>
-<div class="tabs"><button data-group="all" aria-pressed="true">All publications</button><button data-group="figures">Worth clarifying ({focus})</button><button data-group="qualified">With qualifications</button><button data-group="unscored">Unscored ({unscored})</button></div>
+<div class="tabs"><button data-group="all" aria-pressed="true">All {all_label}</button>{tabs}<button data-group="figures">Worth clarifying ({focus})</button><button data-group="qualified">With qualifications</button><button data-group="unscored">Unscored ({unscored})</button></div>
 <input class="find" type="search" placeholder="Search papers" aria-label="Search papers and evidence"><button class="action" id="expand">Expand all</button></nav>
 <section class="list" aria-label="Publications in portfolio order"><div class="listhead"><span>Year</span><span>APA 7 reference</span><span>Claim support</span></div>
 {''.join(entries)}
-<div class="empty" hidden>No matching papers. <button class="reset action">Show all publications</button></div></section>
+<div class="empty" hidden>No matching papers. <button class="reset action">Show all {all_label}</button></div></section>
+{awaiting}
 <p class="smallprint">Private working copy · Publication evidence only · Keep the folder together for PDF links.</p>
 {footer("", "")}</main><script>{asset("journal.js")}</script></body></html>"""
 
 
 def build(folder, reviewed):
     papers = read(regular_file(folder / "Internal" / "portfolio.json"))
-    page = document(papers, reviewed, folder)
-    with (folder / "journal.html").open("x", encoding="utf-8") as output:
+    settings = folder / "Internal" / "journal.json"
+    journal = read(regular_file(settings)) if settings.exists() else {}
+    need(isinstance(journal, dict), "Supply a Journal settings object.")
+    page = document(papers, reviewed, folder, journal)
+    html = folder / "journal.html"
+    if html.exists():
+        raise FileExistsError(html)
+    if journal.get("awaiting"):
+        with (folder / "DOIs-to-find.txt").open("xb") as output:
+            output.write(reading_list(journal["awaiting"]))
+    with html.open("x", encoding="utf-8") as output:
         output.write(page)
 
 

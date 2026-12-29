@@ -175,7 +175,29 @@ header{border-bottom:3px double var(--ink);min-height:79px}
 .run .counts{display:grid;grid-template-columns:1.09fr 1.4fr 1fr .58fr;gap:12px;margin:0;padding:16px 0 13px}
 .run .counts .verdict{font-size:.98rem;gap:8px;font-weight:600}
 .run .counts b{font:600 2.75rem/1 var(--display);letter-spacing:-.025em;padding-top:5px}
-.folioView .notes{padding:14px 0 28px}
+.folioView .notes{padding:14px 0 16px}
+.method p{margin-bottom:10px}
+.coverage{margin:0 0 1rem;color:var(--muted);font-size:.95rem}
+.origin{display:block;margin-bottom:4px;color:var(--muted);font:600 .82rem/1.36 var(--body)}
+.awaiting{margin:24px 0 16px;padding:16px 0;border-block:1px solid var(--hair)}
+.awaiting ul{list-style:none;padding-left:0}
+.awaiting li{padding:14px 0;border-top:1px solid var(--hair)}
+.awaiting p{margin-block:12px}
+.folioView .listTools{justify-content:start;gap:12px}
+.folioView .listTools .order{margin-right:auto}
+.folioView .tabs button,.folioView .find,.folioView #expand{padding:9px 10px;font-size:.86rem}
+@media screen and (min-width:751px){
+ .folioView .listTools{display:grid;grid-template-columns:minmax(0,1fr) 205px auto;gap:12px 10px}
+ .folioView .tabs{grid-column:1/-1;grid-row:2}
+ .folioView .listTools .find{width:100%}
+ .folioView .tabs button{font-size:.9rem;flex:auto}
+}
+@media screen and (max-width:750px){
+ .folioView .listTools .order{width:100%}
+ .folioView .listTools .find{flex:1;max-width:none}
+ .folioView .tabs{flex-basis:100%}
+ .folioView .tabs button{padding:9px 8px}
+}
 .folioView .list{border:0;border-radius:0;overflow:visible}
 .folioView .listhead{background:transparent;border-top:2px solid var(--ink);padding-block:9px}
 .folioView .entry>summary,.folioView .listhead{grid-template-columns:83px minmax(0,1fr) 208px 17px;gap:18px;padding-inline:4px}
@@ -250,7 +272,7 @@ header{border-bottom:3px double var(--ink);min-height:79px}
 @media print{.fontChoice{display:none}.folioView:not([data-font=original]) .mast h1{font-size:2.4rem}.folioView .entry>summary{grid-template-columns:55px 1fr 135px;padding-block:12px}.mast{padding:12px 0}.mast h1{font-size:2.4rem}.run .counts b{font-size:1.5rem}}
 
 @media print{
- .notes,.actions,nav.listTools{display:none!important}
+ .notes,.actions,nav.listTools,.coverage,.awaiting{display:none!important}
  body,body.dashboard-dark{color:#162933;background:white}
  main{width:100%}
  .entry>summary{grid-template-columns:32px minmax(0,1fr) 170px}

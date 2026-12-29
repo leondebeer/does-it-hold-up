@@ -1,0 +1,16 @@
+{
+  "title": "Alex Lee (fictional)",
+  "scope": "First-author articles and the three most cited papers in a fictional collection",
+  "method": "Four distinct publications appear in the two lists. We have three full texts, including one commentary. One article appears in both selections.",
+  "first_author": ["P001", "P003"],
+  "most_cited": ["P001", "P004", "P002"],
+  "awaiting": {
+    "P004": {
+      "first": "Hill, J., & Lee, A. (2023). Passenger surveys on rural routes.",
+      "journal": "Fictional Journal of Travel, 7",
+      "last": "(1), 9–13.",
+      "year": 2023,
+      "doi": ""
+    }
+  }
+}

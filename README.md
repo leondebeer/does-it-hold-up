@@ -1,29 +1,67 @@
 # Does It Hold Up?
 
-This fork adapts [Alexander Kustov’s original project](https://github.com/alexkustov/does-it-hold-up). It keeps numerical judgments private and reports the evidence for each claim under three separate checks.
+**What did the paper find, and how far does the evidence take us?** This fork of [Alexander Kustov’s original project](https://github.com/alexkustov/does-it-hold-up) offers two ways to answer that question.
 
-We all make mistakes. How often, though, do we go back and check whether any of them made it into our published work before someone brings it up? I put together this tool to make it easier for you to do a *good-faith* audit of your own research with the help of AI.
+- **Have the paper?** [Journal](skills/ai-replication-audit/references/sharing.md#private-journal) compares the authors’ conclusions with the published evidence. You can start with a single PDF.
+- **Have the data and code too?** The [full self-audit](skills/ai-replication-audit/ALGORITHM.md) also checks whether the analysis reproduces and how the result changes under reasonable alternatives.
 
-For instance, you can attach a PDF of one of your papers and the appendix to a regular chat and ask the following:
+Both workflows start in a private folder. The examples here are fictional.
 
-```text
-Can you do a good-faith AI audit of this paper for me, following
-the audit algorithm here? https://github.com/leondebeer/does-it-hold-up
+## Journal at a glance
 
-Let's go over the main claims of the paper together first.
+![Fictional passenger surveys. Two claims are supported as written and one needs qualification. One paper has a separate reporting question.](docs/journal.png)
+
+Open an APA 7 reference to see the evidence, the authors’ limitations, what they propose to study next and any additional checks the reviewer suggests. Hover over a label, tap it or focus the overview with the keyboard for a short explanation.
+
+The overview counts **distinct claims**. The orange flag counts **papers** with a detail worth clarifying. A paper in both the first-author and most-cited lists appears once. Filtering leaves the overview totals unchanged. References awaiting full text have their own downloadable list.
+
+## How we judge a claim
+
+Read the strongest reasonable interpretation of what the authors actually concluded. Check it against the results, figures, uncertainty, discussion and limitations. Keep proposed future research separate from findings.
+
+```mermaid
+flowchart TD
+    A{"Enough published evidence to judge the claim?"} -->|No| B["Open"]
+    A -->|Yes| C{"What does the evidence support?"}
+    C -->|The stated conclusion| D["Supported as written"]
+    C -->|A narrower conclusion| E["Supported with qualifications"]
+    C -->|Neither| F["Unsupported"]
+    classDef green fill:#e1f4eb,stroke:#146a54,color:#114c3e
+    classDef blue fill:#e5efff,stroke:#195cb2,color:#164587
+    classDef maroon fill:#fae6ee,stroke:#8f2149,color:#721b3b
+    classDef grey fill:#eff2f4,stroke:#596571,color:#35424a
+    class D green
+    class E blue
+    class F maroon
+    class B grey
 ```
 
-Or you can just copy and paste [the audit algorithm](skills/ai-replication-audit/ALGORITHM.md). For the full audit you'll need the data and the code you used in the paper. If you use Codex or Claude Code, ask it to follow the [full skill](skills/ai-replication-audit/SKILL.md) and point it to the folder with your paper and replication files.
+For example, the fictional reminder trial found no clear improvement in survey response. The authors acknowledged that the interval still allowed a useful benefit. Their conclusion is supported as written. Saying reminders **never work** would go beyond the evidence.
 
-I would actually take a couple of minutes to go through the list of claims your AI comes up with. In my case there was quite a bit of back and forth about what exactly it is that I'm claiming in a particular paper. Did I really say that X doesn't affect Y? I thought all I said was that I didn't find any evidence that it did. Well, it turns out you can easily say one thing in the results section and the other in the abstract.
+- **Check discrepancies before drawing conclusions.** The sample in a figure may differ from the sample in a table because some respondents skipped a question. Trace the denominators. Flag what remains unclear and explain whether it changes the finding.
+- **Use meta-analyses for context.** Compare like populations, outcomes, designs and time periods. Explain differences in effect size and uncertainty. A different pooled estimate alone cannot decide the judgment.
+- **Keep the limits visible.** Missing data files carry no penalty. Journal leaves reproduction and new robustness tests open. These counts give no overall grade to a researcher.
 
-Apart from the usual checking of whether your results are reproducible and robust, I wanted to make sure that you also get to revisit some of these possibly unwarranted extrapolations (what I call "rigor of inference" below). Where a proposed correction involves redoing the analysis, I also have the AI go ahead and do it whenever possible.
+[Review rules and fictional example](skills/ai-replication-audit/references/sharing.md#private-journal) · [What changed in this fork](CHANGELOG.md#fork-updates)
 
-So you get to see all of this, side by side, in a private questionnaire after two AI reviewers have gone over your paper independently (with a third one adjudicating disagreements). You can agree, disagree or suggest something else. Importantly, you get the last word on what to correct and what to share.
+## Try it with a paper
 
-The fictional example below shows why the checks are separate. The eight-point survey difference reproduces. A caption needs correction. The authors accurately describe the respondents, but the missing interview breakdown leaves one planned robustness check open. The reviewer can acknowledge all three facts without assigning the paper a single grade.
+Attach the paper and any available appendix to an assistant authorised to read them. For example, ask the following.
 
-For a paper-only review, [Journal](skills/ai-replication-audit/references/sharing.md#private-journal) displays the publication list, claim summaries and details worth clarifying. It leaves reproduction and robustness open. The repository includes a fictional example. Keep the papers and the resulting dashboard private.
+```text
+Use the private Journal workflow at https://github.com/leondebeer/does-it-hold-up
+to review this paper using the published evidence. Show me the main claims
+first. For each one, identify the supporting result, the authors’ strongest
+qualification and what remains uncertain. Cite the pages or tables.
+```
+
+To build the offline HTML, follow the [Journal instructions](skills/ai-replication-audit/references/sharing.md#private-journal). The renderer displays a prepared review. It does not analyse PDFs.
+
+## Full self-audit
+
+With permission to use the original materials, follow the [full skill](skills/ai-replication-audit/SKILL.md). Two reviewers assess the same evidence independently. A third examines disagreements. The author reviews the findings and decides what to correct and share. Numerical diagnostics stay private.
+
+The full dashboard reports the three checks separately. In this fictional example, the eight-point survey difference reproduces and the authors describe the respondents accurately. A missing interview breakdown leaves one robustness check open.
 
 ![Fictional transit survey. The estimate reproduced, robustness is undetermined, and the interpretation is supported.](docs/scorecard.png)
 

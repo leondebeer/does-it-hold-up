@@ -1,7 +1,7 @@
 {
   "P001": {
     "id": "P001",
-    "short": "Transit survey (fictional)",
+    "short": "How route use changed between surveys",
     "ref": {
       "first": "Lee, A. (2024). Travel after a route change.",
       "journal": "Fictional Transport Journal, 1",
@@ -46,7 +46,38 @@
   },
   "P002": {
     "id": "P002",
-    "short": "Survey commentary (fictional)",
+    "short": "Did a reminder improve survey response?",
+    "ref": {
+      "first": "Rao, S., & Lee, A. (2025). A randomised trial of passenger survey reminders.",
+      "journal": "Fictional Transport Journal, 2",
+      "last": "(3), 42–49.",
+      "year": 2025,
+      "doi": ""
+    },
+    "lead": "The authors found no clear evidence that the reminder improved response rates.",
+    "sample": "Two hundred passengers were randomly assigned to receive a reminder or no reminder.",
+    "claims": [
+      {
+        "code": "C1",
+        "title": "The trial did not detect an improvement",
+        "reason": "The estimated gain was two percentage points. The reported 95% interval ran from a 12-point decrease to a 16-point increase. The authors acknowledge that a useful benefit remains possible.",
+        "pp": "5",
+        "source": "Table 2",
+        "assessments": ["Undetermined", "Undetermined", "Supported"]
+      }
+    ],
+    "flags": [],
+    "caveat": "The trial could have missed a small improvement in response.",
+    "pp": "6",
+    "future": "The authors suggest a larger trial across several routes.",
+    "future_pp": "7",
+    "check": "42 of 100 passengers replied after a reminder, compared with 40 of 100 in the other group.",
+    "where": "5",
+    "follow": "Decide what size of improvement would justify the cost of reminders before the next trial."
+  },
+  "P003": {
+    "id": "P003",
+    "short": "Who gets left out of passenger surveys?",
     "kind": "Commentary",
     "ref": {
       "first": "Lee, A. (2025). Who takes part in passenger surveys?",

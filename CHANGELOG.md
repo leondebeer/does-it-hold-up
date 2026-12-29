@@ -1,5 +1,12 @@
 # Change log
 
+## Fork updates
+
+- **Journal for published evidence.** Browse a private collection by first authorship, citation rank or review outcome. Each APA 7 reference opens the evidence behind its claims. The overview stays fixed while you search and filter. See the [fictional dashboard and decision chart](README.md#journal-at-a-glance).
+- **Coverage.** Count overlapping papers once. Keep summaries without scored claims separate from references awaiting full text. Download the latter with their available DOIs.
+- **Fair interpretation.** Read the authors’ discussion, limitations and future research together. Check missing responses and analysis samples before flagging discrepancies. Keep reporting questions and comparisons with meta-analyses separate from claim counts.
+- **Full self-audit.** Show reproducibility, robustness and rigor of inference separately. Keep the numerical grades and legacy replication thresholds in the private ledger. A change in statistical significance alone does not determine robustness.
+
 ## 0.1.1
 
 - The dashboard now follows your device’s light or dark setting. Choose Light or Dark under Display to override it. Printed scorecards and PNGs keep their white background.

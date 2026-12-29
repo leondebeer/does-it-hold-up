@@ -26,13 +26,41 @@ For either option, start with an empty folder. Copy the approved `index.html`, `
 
 ## Private Journal
 
-For a publication-only review, use [the fictional portfolio](../assets/example_portfolio.json) as the format for `Internal/portfolio.json` in a private folder. Keep this folder outside the checkout. Each record has a unique paper ID and an APA reference split around the italicised journal and volume. Use an HTTPS link for the DOI or leave it empty. If available, place each PDF at `Internal/<ID>/article.pdf`. Page numbers count from the first PDF page.
+Use Journal for a private review of what published papers support. Reproduction and new robustness tests stay open. Missing data or supplements carry no penalty. Never infer intent or give the researcher an overall grade.
 
-From the skill folder, run `python -B scripts/journal.py "My Audit" --date YYYY-MM-DD` with the actual review date and private folder. Open the new `journal.html` offline. To try the layout, copy the fictional JSON into the location above and run the same command. The renderer preserves existing outputs and does not read or analyse the PDFs.
+### Review rules
 
-Use one entry per distinct main claim. The first two assessments stay `Undetermined` for reproduction and robustness. The third describes support for the claim in the publication. Use `Supported`, `Qualified`, `Unsupported` or `Undetermined`. Record a reporting question separately in `flags`. Count a flagged paper once. For a commentary without assessed claims, supply its `kind` and an empty claim list. Record the authors’ qualifications and proposals for further study in their own fields. State when none were reported.
+1. **Define the collection.** Verify authorship, versions and corrections. Record the source, date, selection rule and gaps. For a first-author and most-cited collection, retain both labels on a shared paper and give it one ID. Check for repeated samples. A citation count says how a paper entered the list. It carries no weight in the judgment.
+2. **Identify the conclusion.** Record each distinct central claim once. Read the abstract, results, tables, figures, discussion and limitations together. Cite the result and the strongest relevant qualification. Give credit for limits the authors already state. Keep their future research proposals separate from their conclusions and from checks you suggest.
+3. **Check the numbers in context.** Match the outcome, estimate, interval, model and denominator. Check exclusions, skipped questions, attrition, imputation and other missing-data methods before interpreting a discrepancy. Recalculate what the published figures allow. If a question remains, describe plausible explanations and what it could change. A flag alone never lowers support.
+4. **Judge the claim the authors made.** An unconfirmed hypothesis can be reported accurately. A failure to detect a difference cannot by itself establish equivalence. Check the interval and any justified margin. Describe the smallest defensible change to an overstatement.
+5. **Compare relevant syntheses when available.** Match the population, outcome, design, timing and effect measure. Compare magnitude and uncertainty, note overlapping studies and distinguish later evidence from what was known at publication. Cite the source and explain any mismatch. A different pooled result alone does not overturn the paper.
+6. **Reconcile and verify.** Give [independent reviewers](reviewers.md) the same claims and evidence. Refer disagreements for a third reading. Record who reviewed what, including any missing checks and whether authors responded. Leave unresolved judgments open. Check the final counts, citations and source links against the papers.
 
-The page includes all supplied papers and review text, including coauthored work. Keep it private. For a full audit or a reader export, follow the local scorecard procedure below.
+| Journal label | When to use it | Third assessment |
+|---|---|---|
+| Supported as written | The evidence supports the conclusion with the limits the authors give. | `Supported` |
+| Supported with qualifications | A narrower conclusion holds. State the limit that changes the reader’s takeaway. | `Qualified` |
+| Unsupported | The evidence is sufficient to judge, but the central conclusion does not hold even with a defensible qualification. | `Unsupported` |
+| Open | Decisive evidence or agreement is missing. Say what would settle the question. | `Undetermined` |
+
+**Worth clarifying** counts papers with one or more reporting questions. **Unscored** covers full texts summarised without claim judgments. **Awaiting full text** covers verified citations only. Neither group adds claims to the overview.
+
+### Build and check the offline page
+
+Use a fresh private folder outside the checkout. To try the fictional example, copy [example_portfolio.json](../assets/example_portfolio.json) to `Internal/portfolio.json` and [example_journal.json](../assets/example_journal.json) to `Internal/journal.json` inside that folder. Run this command from the skill folder, replacing the path and date as needed.
+
+```sh
+python -B scripts/journal.py "My Audit" --date 2026-01-15
+```
+
+Open `journal.html`. The example has three full texts, two assessed papers, three claims, one flagged paper and one pending reference. Each selection filter shows two papers. The overview stays fixed. Check the pending reference against `DOIs-to-find.txt`. The renderer preserves existing outputs and displays prepared judgments. It does not read or analyse PDFs.
+
+- **Portfolio.** Use one ID per full text and an APA 7 reference split around the italicised journal and volume. Supply an HTTPS DOI link if available. Keep the first two `assessments` entries `Undetermined`. Use the table above for the third. Record reporting questions in `flags`. For an unscored summary, give its `kind` and an empty `claims` list.
+- **Sources.** Optional PDFs go at `Internal/<ID>/article.pdf`. Count pages from the first PDF page. Use a section name when review copies have different pagination. For an online copy, set `full_text_url` on the paper. For a meta-analysis, add a `comparison` object with `summary`, `label` and `url`. Use HTTPS links and plain text.
+- **Optional settings.** Omit `Internal/journal.json` for a simple portfolio. Otherwise use `title`, `scope` and `method` for the heading, selection and review notes. List IDs in `first_author` and in citation order in `most_cited`. Include pending IDs in the original rankings. In `awaiting`, map each missing ID directly to its reference fields. When a full text arrives, move it to the portfolio under the same ID and rebuild in a fresh folder.
+
+The page contains all review text, including coauthored work and the pending list. Keep it private. For a full audit or a reader export, follow the local scorecard procedure below.
 
 ## Local scorecard
 
