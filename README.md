@@ -17,32 +17,22 @@ The overview counts **distinct claims**. The orange flag counts **papers** with 
 
 ## How we judge a claim
 
-Read the strongest reasonable interpretation of what the authors actually concluded. Check it against the results, figures, uncertainty, discussion and limitations. Keep proposed future research separate from findings.
+Judge each distinct conclusion once. Start with the authors’ strongest defensible reading, then follow the evidence. An orange flag records a question about the paper and can accompany any claim judgment.
 
-```mermaid
-flowchart TD
-    A{"Enough published evidence to judge the claim?"} -->|No| B["Open"]
-    A -->|Yes| C{"What does the evidence support?"}
-    C -->|The stated conclusion| D["Supported as written"]
-    C -->|A narrower conclusion| E["Supported with qualifications"]
-    C -->|Neither| F["Unsupported"]
-    classDef green fill:#e1f4eb,stroke:#146a54,color:#114c3e
-    classDef blue fill:#e5efff,stroke:#195cb2,color:#164587
-    classDef maroon fill:#fae6ee,stroke:#8f2149,color:#721b3b
-    classDef grey fill:#eff2f4,stroke:#596571,color:#35424a
-    class D green
-    class E blue
-    class F maroon
-    class B grey
-```
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/claim-review-mobile.svg">
+  <img src="docs/claim-review.svg" width="100%" alt="Review the full text, check the authors’ conclusions against the results and limitations, then reconcile two independent reviews. Leave unresolved claims open. Otherwise decide whether the evidence supports the claim as written, supports a narrower claim or cannot justify it.">
+</picture>
 
-For example, the fictional reminder trial found no clear improvement in survey response. The authors acknowledged that the interval still allowed a useful benefit. Their conclusion is supported as written. Saying reminders **never work** would go beyond the evidence.
+[Open the full-size diagram](docs/claim-review.svg) · [Read the decision rules as text](skills/ai-replication-audit/references/sharing.md#review-rules)
 
-- **Check discrepancies before drawing conclusions.** The sample in a figure may differ from the sample in a table because some respondents skipped a question. Trace the denominators. Flag what remains unclear and explain whether it changes the finding.
-- **Use meta-analyses for context.** Compare like populations, outcomes, designs and time periods. Explain differences in effect size and uncertainty. A different pooled estimate alone cannot decide the judgment.
-- **Keep the limits visible.** Missing data files carry no penalty. Journal leaves reproduction and new robustness tests open. These counts give no overall grade to a researcher.
+**How far do the numbers take us?** In the fictional transit survey, reported use rose from 40% to 48%. That description is **supported as written**. Attributing the rise to the route change needs a qualification. The surveys show a change among respondents, but they cannot isolate its cause. If the figure and table show different sample sizes, check for skipped questions before flagging the discrepancy.
 
-[Review rules and fictional example](skills/ai-replication-audit/references/sharing.md#private-journal) · [What changed in this fork](CHANGELOG.md#fork-updates)
+**What if the prediction fails?** The fictional reminder trial found no clear improvement in survey response. Its interval still allowed a useful benefit. The authors acknowledged that uncertainty, so their conclusion is supported as written. Saying reminders **never work** would go beyond the evidence.
+
+Missing data files carry no penalty. Journal leaves reproduction and new robustness tests open. These counts give no overall grade to a researcher.
+
+[Try the fictional example](skills/ai-replication-audit/references/sharing.md#build-and-check-the-offline-page) · [What changed in this fork](CHANGELOG.md#fork-updates)
 
 ## Try it with a paper
 
