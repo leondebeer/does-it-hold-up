@@ -1,0 +1,6 @@
+paper|page|source|method|values|reported|note
+P001|4|Table 1 · Change in route use, percentage points|delta|48 40|8|The change describes respondents at this station. The surveys cannot isolate its cause.
+P001|4–5|Table 1 and figure · Passenger counts|clarify|-|-|The figure uses a smaller sample. Skipped questions could explain the difference, but the article gives no exclusion rule.
+P002|5|Table 2 · Response with a reminder|percent|42 100|42|Use the number assigned to the reminder group as the denominator.
+P002|5|Table 2 · Response without a reminder|percent|40 100|40|The comparison group has its own denominator.
+P002|5|Table 2 · Interval for the response difference|unavailable|-|-|The reported 95% interval runs from −12 to +16 percentage points. The paper does not specify the interval method. The range includes both no effect and a possible benefit.

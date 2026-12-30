@@ -25,7 +25,11 @@ expand.onclick=()=>{
   label();
 };
 papers.forEach(el=>el.addEventListener('toggle',label));
-filters.forEach(btn=>btn.onclick=()=>{group=btn.dataset.group;apply()});
+filters.forEach(btn=>btn.onclick=()=>{
+  const next=btn.dataset.group;
+  group=next.startsWith('stat-') && group===next?'all':next;
+  apply();
+});
 find.addEventListener('input',apply);
 document.querySelector('.reset').onclick=()=>{group='all';find.value='';apply();find.focus()};
 document.querySelector('#print').onclick=()=>window.print();
@@ -53,6 +57,11 @@ apply();jump();
 
 // The same explanations serve the overview, filters and individual papers.
 const meanings=[
+ ['button.stat-matched', 'The arithmetic checks out at the printed precision, or the matrix is mathematically possible.'],
+ ['button.stat-explained', 'Rounding can account for the difference, or the paper explains why the figures differ.'],
+ ['button.stat-question', 'A reporting question remains. Several questions can concern one paper. This alone leaves claim ratings unchanged.'],
+ ['button.stat-conflict', 'A contradiction was confirmed after matching the methods, samples and measures.'],
+ ['button.stat-unknown', 'A required detail is missing or the figures are too rounded to decide.'],
  ['.verdict.confirmed', 'The results support the claim as the authors stated it.'],
  ['.verdict.limited, [data-group="qualified"]', 'The main finding holds within limits. For example, a study can show a link without showing that one thing caused the other.'],
  ['.verdict.changed', 'Unsupported means the results don’t back a claim. A zero means no claims received this rating.'],

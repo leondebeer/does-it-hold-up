@@ -8,6 +8,10 @@ Paste the [audit instructions](skills/ai-replication-audit/ALGORITHM.md) into th
 
 If the chat can't run the study software, ask for the commands to run yourself. Share only outputs you can provide. Ask the assistant to identify which results it checked and which remain open. For a full audit, the team needs the study software, the ability to run the toolkit scripts and two independent reviews. A single conversation can help you get started.
 
+## If you have the publication only
+
+Follow the [private Journal instructions](skills/ai-replication-audit/references/sharing.md#private-journal). The offline dashboard reads a prepared review. For [statistical checks](skills/ai-replication-audit/references/statistics.md), use base R 4.1 or newer with a UTF-8 locale and `Rscript` on your path. No extra R packages are needed. Run the checks before building the HTML. You can also build the page without R by omitting the statistics file.
+
 ## If you want to run the whole toolkit
 
 **From a ZIP or a checkout.** You can use the skill without Git or a GitHub account. Extract the ZIP and open the folder containing this file in an assistant that can work with local files and run code. Ask it to follow the [skill instructions](skills/ai-replication-audit/SKILL.md). Keep study folders and outputs elsewhere.

@@ -7,6 +7,7 @@ import unittest
 
 from check_trace import read
 from journal import ASSETS, build, document
+from journal_checks import FIELDS
 
 
 class JournalTests(unittest.TestCase):
@@ -54,6 +55,41 @@ class JournalTests(unittest.TestCase):
         self.assertIn("Worth clarifying (1)", page)
         self.assertIn("&lt;example&gt;", page)
         self.assertIn("Internal/P001/article.pdf#page=4", page)
+
+    def test_statistical_checks_are_separate_from_claims(self):
+        path = self.folder / "Internal/statistics.tsv"
+        path.parent.mkdir()
+        baseline = document(self.papers, self.reviewed, self.folder)
+        self.assertNotIn('class="stat-overview"', baseline)
+        rows = ["\t".join(FIELDS),
+                "P001\t4\tTable <2>\tp_compare\t.032\t<.001\tCheck & compare.\t.05\tWorth clarifying\tBoth below .05.",
+                "P001\t5\tNote\tclarify\t-\t-\tDenominator?\t.05\tWorth clarifying\t",
+                "P002\t3\tTable 1\tsum\t10 20\t30\tIncluded.\t.05\tVerified\tSum = 30."]
+        path.write_text("\n".join(rows), encoding="utf-8")
+        page = document(self.papers, self.reviewed, self.folder)
+        self.assertIn("3 checks across 2 assessed papers", page)
+        self.assertIn("2</b> Worth clarifying (1 paper)", page)
+        self.assertIn("Worth clarifying (1)", page)
+        self.assertIn("Table &lt;2&gt;", page)
+        self.assertIn(".032 versus &lt;.001", page)
+        self.assertIn("Check &amp; compare.", page)
+        self.assertIn('data-group="stat-question"', page)
+        self.assertEqual(baseline.split('<div class="counts">')[1].split("</section>")[0],
+                         page.split('<div class="counts">')[1].split("</section>")[0])
+        path.write_text("\n".join(rows[:3]).replace("P001", "P002"), encoding="utf-8")
+        self.assertIn("Worth clarifying (2)", document(self.papers, self.reviewed, self.folder))
+
+    def test_invalid_statistical_records(self):
+        path = self.folder / "Internal/statistics.tsv"
+        path.parent.mkdir()
+        header = "\t".join(FIELDS) + "\n"
+        row = "P001\t1\tText\texplained\t-\t-\tReason.\t.05\tExplained\t\n"
+        for body in ("", row + row, row.replace("P001", "P003"), row.replace("P001", "P099"),
+                     row.replace("Explained", "Verified"), row.replace("explained", "unknown"),
+                     row.replace("Reason.", "")):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                path.write_text(header + body, encoding="utf-8")
+                document(self.papers, self.reviewed, self.folder)
 
     def test_selection_and_missing_reference(self):
         internal = self.folder / "Internal"

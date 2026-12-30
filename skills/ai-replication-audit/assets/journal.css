@@ -178,6 +178,33 @@ header{border-bottom:3px double var(--ink);min-height:79px}
 .folioView .notes{padding:14px 0 16px}
 .method p{margin-bottom:10px}
 .coverage{margin:0 0 1rem;color:var(--muted);font-size:.95rem}
+.stat-overview{margin:0 0 21px;padding:16px 0 12px;border-block:1px solid var(--hair)}
+.stat-head,.stat-options{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 16px}
+.stat-head h2,.stat-panel h3{font:650 1.12rem/1.4 var(--body);letter-spacing:-.01em}
+.stat-head span,.stat-count,.stat-input{font:400 .9rem/1.45 var(--body);color:var(--muted)}
+.stat-head details{margin-left:auto}
+.stat-head details[open]{margin:0;flex-basis:100%}
+.stat-options{gap:4px 22px;margin-top:6px}
+.stat-options button{border:0;border-bottom:2px solid transparent;background:none;padding:4px 0;font:500 .93rem/1.5 var(--body);color:var(--stat-color)}
+.stat-matched{--stat-color:var(--good)}.stat-explained{--stat-color:var(--blue)}
+.stat-question{--stat-color:var(--orange)}.stat-conflict{--stat-color:var(--change)}.stat-unknown{--stat-color:var(--muted)}
+.stat-options button[aria-pressed=true],.stat-options button:enabled:hover{border-color:currentColor}
+.stat-options button:disabled{color:var(--muted);opacity:1;cursor:default}
+.stat-options b{font-size:1.12rem;margin-right:3px;font-variant-numeric:tabular-nums}
+.stat-count{margin-top:4px}
+.stat-panel{padding:14px 0;border-top:1px solid var(--hair)}
+.stat-row{display:grid;grid-template-columns:26% minmax(0,1fr);gap:18px;padding:11px 0;break-inside:avoid}
+.stat-row+.stat-row{border-top:1px dotted var(--hair)}
+.stat-row b{color:var(--stat-color);font:650 .95rem/1.45 var(--body)}
+.stat-row h4{margin:0;font:600 1rem/1.45 var(--body)}
+.stat-input{margin:3px 0 5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat-row p{font:1rem/1.56 var(--reading);max-width:74ch}
+@media screen and (max-width:740px){
+ .stat-head,.stat-options{gap:3px 14px}.stat-head details{margin:5px 0 0;flex-basis:100%}
+ .stat-row{display:block}.stat-row>div:first-child{display:flex;gap:12px;align-items:baseline}
+ .stat-count{margin:0}.stat-options button{font-size:.86rem}
+}
+@media print{.stat-head details{display:none}.stat-options button{font-size:9pt}.stat-options{gap:12px}}
 .origin{display:block;margin-bottom:4px;color:var(--muted);font:600 .82rem/1.36 var(--body)}
 .awaiting{margin:24px 0 16px;padding:16px 0;border-block:1px solid var(--hair)}
 .awaiting ul{list-style:none;padding-left:0}

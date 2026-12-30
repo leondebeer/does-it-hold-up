@@ -32,7 +32,7 @@ Use Journal for a private review of what published papers support. Reproduction 
 
 1. **Define the collection.** Verify authorship, versions and corrections. Record the source, date, selection rule and gaps. For a first-author and most-cited collection, retain both labels on a shared paper and give it one ID. Check for repeated samples. A citation count says how a paper entered the list. It carries no weight in the judgment.
 2. **Identify the conclusion.** Record each distinct central claim once. Read the abstract, results, tables, figures, discussion and limitations together. Cite the result and the strongest relevant qualification. Give credit for limits the authors already state. Keep their future research proposals separate from their conclusions and from checks you suggest.
-3. **Check the numbers in context.** Match the outcome, estimate, interval, model and denominator. Check exclusions, skipped questions, attrition, imputation and other missing-data methods before interpreting a discrepancy. Recalculate what the published figures allow. If a question remains, describe plausible explanations and what it could change. A flag alone never lowers support.
+3. **Check the numbers in context.** Match the outcome, estimate, interval, model and denominator. Check exclusions, skipped questions, attrition, imputation and other missing-data methods before interpreting a discrepancy. [Recalculate selected statistics](statistics.md) and record remaining questions in the private Journal. Explain what the difference could change. A flag alone never lowers support.
 4. **Judge the claim the authors made.** An unconfirmed hypothesis can be reported accurately. A failure to detect a difference cannot by itself establish equivalence. Check the interval and any justified margin. Describe the smallest defensible change to an overstatement.
 5. **Compare relevant syntheses when available.** Match the population, outcome, design, timing and effect measure. Compare magnitude and uncertainty, note overlapping studies and distinguish later evidence from what was known at publication. Cite the source and explain any mismatch. A different pooled result alone does not overturn the paper.
 6. **Reconcile and verify.** Give [independent reviewers](reviewers.md) the same claims and evidence. Refer disagreements for a third reading. Record who reviewed what, including any missing checks and whether authors responded. Leave unresolved judgments open. Check the final counts, citations and source links against the papers.
@@ -48,13 +48,23 @@ Use Journal for a private review of what published papers support. Reproduction 
 
 ### Build and check the offline page
 
-Use a fresh private folder outside the checkout. To try the fictional example, copy [example_portfolio.json](../assets/example_portfolio.json) to `Internal/portfolio.json` and [example_journal.json](../assets/example_journal.json) to `Internal/journal.json` inside that folder. Run this command from the skill folder, replacing the path and date as needed.
+Use a fresh private folder outside the checkout. To try the fictional example, create an `Internal` subfolder. Copy [example_portfolio.json](../assets/example_portfolio.json) to `Internal/portfolio.json` and [example_journal.json](../assets/example_journal.json) to `Internal/journal.json`. Run the following commands from the skill folder, replacing `My Audit` with the path to your private folder.
+
+To include the [five fictional statistical checks](../assets/example_statistics.psv), run this optional step first. It requires base R 4.1 or newer with a UTF-8 locale. For your own review, follow the [input and interpretation rules](statistics.md) and substitute your own file.
+
+```sh
+Rscript --vanilla scripts/stat_checks.R assets/example_statistics.psv "My Audit/Internal/statistics.tsv"
+```
+
+Check the output before building the page. Use the date of your review.
 
 ```sh
 python -B scripts/journal.py "My Audit" --date 2026-01-15
 ```
 
 Open `journal.html`. The example has three full texts, two assessed papers, three claims, one flagged paper and one pending reference. Each selection filter shows two papers. The overview stays fixed. Check the pending reference against `DOIs-to-find.txt`. The renderer preserves existing outputs and displays prepared judgments. It does not read or analyse PDFs.
+
+With the optional step, three checks are **Verified**, one is **Worth clarifying** and one is **Uncheckable**. The table and figure question concerns the paper already flagged. The paper counts once. Both builds show two claims supported as written and one with qualifications.
 
 - **Portfolio.** Use one ID per full text and an APA 7 reference split around the italicised journal and volume. Supply an HTTPS DOI link if available. Keep the first two `assessments` entries `Undetermined`. Use the table above for the third. Record reporting questions in `flags`. For an unscored summary, give its `kind` and an empty `claims` list.
 - **Sources.** Optional PDFs go at `Internal/<ID>/article.pdf`. Count pages from the first PDF page. Use a section name when review copies have different pagination. For an online copy, set `full_text_url` on the paper. For a meta-analysis, add a `comparison` object with `summary`, `label` and `url`. Use HTTPS links and plain text.

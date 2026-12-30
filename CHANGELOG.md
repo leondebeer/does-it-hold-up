@@ -2,6 +2,7 @@
 
 ## Fork updates
 
+- **Statistical checks in Journal.** Recalculate selected results from transcribed publication figures with an optional base R script. Account for rounding, missing responses, significance thresholds and the type of correlation. Filter by check outcome and open the paper to see its source and interpretation. Claim ratings stay separate. [Try the fictional example](skills/ai-replication-audit/references/sharing.md#build-and-check-the-offline-page).
 - **Journal for published evidence.** Browse a private collection by first authorship, citation rank or review outcome. Each APA 7 reference opens the evidence behind its claims. The overview stays fixed while you search and filter. See the [fictional dashboard and decision chart](README.md#journal-at-a-glance).
 - **Coverage.** Count overlapping papers once. Keep summaries without scored claims separate from references awaiting full text. Download the latter with their available DOIs.
 - **Fair interpretation.** Read the authors’ discussion, limitations and future research together. Check missing responses and analysis samples before flagging discrepancies. Keep reporting questions and comparisons with meta-analyses separate from claim counts.

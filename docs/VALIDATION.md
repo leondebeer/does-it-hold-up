@@ -32,6 +32,8 @@ For a mixed collection of fictional papers, verify that the HTML source, image a
 
 ## For maintainers
 
+For the publication-only Journal, run `Rscript --vanilla test_stat_checks.R` from `skills/ai-replication-audit/scripts` with base R 4.1 or newer in a UTF-8 locale. Run the [fictional Journal example](../skills/ai-replication-audit/references/sharing.md#build-and-check-the-offline-page) in separate fresh folders with and without the optional checks. Both pages should have identical claim ratings and one flagged paper. Selecting the three verified checks should show two papers. Selecting the one reporting question should show only the route survey. Open it to check the source, inputs and interpretation.
+
 After discovering a recurring failure, state the mechanism and the affected designs. Add the smallest example that exposes it and a clean comparison that must stay clean. Update the design catalog, test it and record the scope in the change log. Keep earlier software and evidence available to their owners. Reopen only the affected checks and explain any changed judgment.
 
 In `review-demo/` verify that a change of opinion removes the abstract edit but preserves the caption correction. The planned comparison by interview mode should remain Open. Changing only the last question viewed should preserve the export. Changing a returned result, an item mapping or an approved file must stop the export until the affected work has been reviewed again. Try a manually inspected package with an approved attachment, then edit the attachment and check that the dashboard refuses it.

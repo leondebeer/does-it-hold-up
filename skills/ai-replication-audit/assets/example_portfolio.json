@@ -40,7 +40,7 @@
     "pp": "6",
     "future": "The authors suggest repeating the survey at other stations.",
     "future_pp": "7",
-    "check": "The published shares differ by eight percentage points.",
+    "check": "Table 1 reports an increase of eight percentage points, from 40% to 48%.",
     "where": "4",
     "follow": "Compare the response counts for each question."
   },
@@ -71,7 +71,7 @@
     "pp": "6",
     "future": "The authors suggest a larger trial across several routes.",
     "future_pp": "7",
-    "check": "42 of 100 passengers replied after a reminder, compared with 40 of 100 in the other group.",
+    "check": "Table 2 shows that 42 of 100 passengers replied after a reminder (42%), compared with 40 of 100 in the other group (40%).",
     "where": "5",
     "follow": "Decide what size of improvement would justify the cost of reminders before the next trial."
   },

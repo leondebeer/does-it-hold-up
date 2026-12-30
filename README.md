@@ -9,11 +9,23 @@ Both workflows start in a private folder. The examples here are fictional.
 
 ## Journal at a glance
 
-![Fictional passenger surveys. Two claims are supported as written and one needs qualification. One paper has a separate reporting question.](docs/journal.png)
+![Fictional passenger surveys. Two claims are supported as written and one needs qualification. Five statistical checks include one question about sample size.](docs/journal.png)
 
 Open an APA 7 reference to see the evidence, the authors’ limitations, what they propose to study next and any additional checks the reviewer suggests. Hover over a label, tap it or focus the overview with the keyboard for a short explanation.
 
-The overview counts **distinct claims**. The orange flag counts **papers** with a detail worth clarifying. A paper in both the first-author and most-cited lists appears once. Filtering leaves the overview totals unchanged. References awaiting full text have their own downloadable list.
+The overview counts **distinct claims**. The orange flag counts **papers** with a detail worth clarifying. The statistical row counts **individual checks**. Select a count to see the relevant papers, then open a reference for the calculation, source and interpretation. Several questions can concern one paper. None automatically lowers claim support.
+
+A paper in both the first-author and most-cited lists appears once. Filtering leaves the overview totals unchanged. References awaiting full text have their own downloadable list.
+
+## What do the statistical checks cover?
+
+The reviewer selects important results and records the printed inputs. An optional R script checks the arithmetic, including percentages, test probabilities, intervals and correlations. It also allows for rounding. The reviewer checks the methods and explains what any difference means.
+
+- **Different sample sizes.** A table may include everyone who responded, while a model uses only complete cases. Look for an explicit note about exclusions, weighting or how the software handled missing answers. If the reason is unknown, leave the question open.
+- **Different p values.** Suppose a table gives *p* = .032 and the text says *p* < .001. Both meet a .05 cutoff. Only the text implies significance at .01. Report the discrepancy and its consequence under the study’s own rule.
+- **Different correlations.** An observed correlation, a correction for measurement error and a latent factor correlation can all differ. Read the table notes before comparing the two halves of a matrix.
+
+Checks are selective. Their counts depend on which questions were examined and cannot rank researchers. [See the five outcomes, calculation rules and worked example](skills/ai-replication-audit/references/statistics.md).
 
 ## How we judge a claim
 
@@ -21,10 +33,10 @@ Judge each distinct conclusion once. Start with the authors’ strongest defensi
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/claim-review-mobile.svg">
-  <img src="docs/claim-review.svg" width="100%" alt="Review the full text, check the authors’ conclusions against the results and limitations, then reconcile two independent reviews. Leave unresolved claims open. Otherwise decide whether the evidence supports the claim as written, supports a narrower claim or cannot justify it.">
+  <img src="docs/claim-review.svg" width="100%" alt="Read the claim in context. Match samples and models, check the statistics and record their outcomes separately. Consider relevant syntheses and reconcile independent reviews. Leave unresolved claims open. Otherwise decide whether the evidence supports the claim as written, supports a narrower claim or cannot justify it.">
 </picture>
 
-[Open the full-size diagram](docs/claim-review.svg) · [Read the decision rules as text](skills/ai-replication-audit/references/sharing.md#review-rules)
+[Desktop diagram](docs/claim-review.svg) · [Mobile diagram](docs/claim-review-mobile.svg) · [Decision rules as text](skills/ai-replication-audit/references/sharing.md#review-rules)
 
 **How far do the numbers take us?** In the fictional transit survey, reported use rose from 40% to 48%. That description is **supported as written**. Attributing the rise to the route change needs a qualification. The surveys show a change among respondents, but they cannot isolate its cause. If the figure and table show different sample sizes, check for skipped questions before flagging the discrepancy.
 
@@ -42,7 +54,9 @@ Attach the paper and any available appendix to an assistant authorised to read t
 Use the private Journal workflow at https://github.com/leondebeer/does-it-hold-up
 to review this paper using the published evidence. Show me the main claims
 first. For each one, identify the supporting result, the authors’ strongest
-qualification and what remains uncertain. Cite the pages or tables.
+qualification and what remains uncertain. Check the key numbers against
+the tables and explain whether any discrepancy changes the conclusion.
+Cite the pages or tables.
 ```
 
 To build the offline HTML, follow the [Journal instructions](skills/ai-replication-audit/references/sharing.md#private-journal). The renderer displays a prepared review. It does not analyse PDFs.

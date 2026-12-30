@@ -1,6 +1,6 @@
 # Does It Hold Up?
 
-**Working from publications alone?** Use the [private Journal rules](references/sharing.md#private-journal) to assess what the published evidence supports. Leave reproduction and new robustness tests open. The numerical diagnostics below apply only to the full self-audit.
+**Working from publications alone?** Use the [private Journal rules](references/sharing.md#private-journal) and [check selected statistics](references/statistics.md) against the printed results. Leave reproduction and new robustness tests open. The numerical grades below apply only to the full self-audit.
 
 ## How the self-audit works
 

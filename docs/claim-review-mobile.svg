@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 1511" width="374" height="1511" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 1926" width="374" height="1926" role="img" aria-labelledby="title desc">
 <title id="title">How Journal reviews a published claim</title>
-<desc id="desc">Set aside missing full texts and summarise papers without assessed claims. Check the authors’ wording, limitations, estimates, samples and relevant meta-analyses. Resolve independent reviews. A reporting flag is separate from the four possible judgments.</desc>
+<desc id="desc">Set aside missing full texts and summarise papers without assessed claims. Read the authors’ conclusions and limitations. Check sample selection, correlation types and rounding. Record each statistical check as verified, explained, worth clarifying, inconsistent or uncheckable. Consider meta-analyses and reconcile independent reviews. Judge claim support separately.</desc>
 <style>
 svg{--paper:#fdfefd;--ink:#192f2a;--body:#3b504b;--green:#175944;--rule:#ccd9d3;--edge:#75958b;--muted:#455c64;--soft:#eef3f3;--amber:#974100;--peach:#fff3e6;--teal:#0c6650;--mint:#e5f5ee;--blue:#18589e;--sky:#eaf2ff;--wine:#872044;--rose:#fbeef3}
 @media(prefers-color-scheme:dark){svg{--paper:#101c1b;--ink:#f1f7f4;--body:#d0dfd9;--green:#96d5ba;--rule:#38534b;--edge:#85ad9f;--muted:#c3d3d7;--soft:#20302f;--amber:#ffbd79;--peach:#38291c;--teal:#95ddbe;--mint:#14372e;--blue:#a4cbff;--sky:#1a3049;--wine:#f7a6c1;--rose:#3c202d}}
 text{font-family:"Segoe UI",Arial,"Liberation Sans",sans-serif;fill:var(--ink)}.q,.result{font-size:15.8px;font-weight:600}.section{font-size:18px;font-weight:700;fill:var(--green)}.num,.answer{font-size:14px;font-weight:700;fill:var(--green)}.body{font-size:14.5px;fill:var(--body)}
 .node{fill:var(--paper);stroke:var(--green);stroke-width:2.4}.line,.rule{fill:none;stroke:var(--edge);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.rule{stroke:var(--rule);stroke-width:1}
 .waiting,.summary,.open{color:var(--muted);--tint:var(--soft)}.flag{color:var(--amber);--tint:var(--peach)}.yes{color:var(--teal);--tint:var(--mint)}.limited{color:var(--blue);--tint:var(--sky)}.no{color:var(--wine);--tint:var(--rose)}.tint{fill:var(--tint)}.result{fill:currentColor}.mark{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.choice{font-weight:600;font-size:15px;fill:currentColor}.branch{fill:none;stroke:var(--edge);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <rect width="100%" height="100%" rx="10" fill="var(--paper)" stroke="var(--rule)" stroke-width="2"/>
 <!-- Start with the paper -->
@@ -48,24 +49,57 @@ text{font-family:"Segoe UI",Arial,"Liberation Sans",sans-serif;fill:var(--ink)}.
 <text class="num" x="13" y="400">02</text>
 <text class="section" x="43" y="400">Examine each claim</text>
 <path class="rule" d="M263 394H358"/>
-<path class="line" d="M21 437V957"/>
+<path class="line" d="M21 437V1372"/>
 <circle cx="21" cy="437" r="5" class="node"/>
 <text class="q" x="43" y="443">Read the conclusion in context</text>
 <text class="body" x="43" y="466">Compare the abstract with the results and</text>
 <text class="body" x="43" y="486">discussion. Credit the authors’ limits. Keep</text>
 <text class="body" x="43" y="506">future research separate from findings.</text>
 <circle cx="21" cy="552" r="5" class="node"/>
-<text class="q" x="43" y="558">Check the numbers</text>
-<text class="body" x="43" y="581">Match estimates, intervals and samples.</text>
-<text class="body" x="43" y="601">Could dropout, exclusions or missing</text>
-<text class="body" x="43" y="621">responses explain different counts?</text>
-<g class="flag">
-<rect x="45" y="639" width="316" height="79" rx="7" class="tint"/>
-<g class="mark" transform="translate(55 650) scale(0.8)"><path d="M5 21V4M5 5C10 0 14 9 20 4V14C14 19 10 10 5 15"/></g>
-<text class="result" x="80" y="665">Worth clarifying</text>
-<text class="body" x="58" y="686">Flag what remains unclear. Count each</text>
-<text class="body" x="58" y="705">paper once. A flag carries no penalty.</text>
+<text class="q" x="43" y="558">Match the numbers to the analysis</text>
+<text class="body" x="43" y="581">Check exclusions, dropout and how the</text>
+<text class="body" x="43" y="601">software handled missing responses.</text>
+<text class="body" x="43" y="621">Separate observed, corrected and latent</text>
+<text class="body" x="43" y="641">correlations. Read the table notes.</text>
+<text class="body" x="43" y="661">Allow for rounding. Do both p values</text>
+<text class="body" x="43" y="681">fall on the same side of the cutoff?</text>
+<circle cx="21" cy="724" r="5" class="node"/>
+<text class="q" x="43" y="730">Record each statistical check</text>
+<path class="branch" d="M50 743V1015"/>
+<path class="branch" d="M50 763H65"/>
+<g class="yes">
+<rect class="tint" x="65" y="748" width="296" height="56" rx="6"/>
+<text class="choice" x="76" y="768">Verified</text>
+<text class="body" x="76" y="790">The check agrees at printed precision.</text>
 </g>
+<path class="branch" d="M50 826H65"/>
+<g class="limited">
+<rect class="tint" x="65" y="811" width="296" height="56" rx="6"/>
+<text class="choice" x="76" y="831">Explained</text>
+<text class="body" x="76" y="853">Rounding or the method explains it.</text>
+</g>
+<path class="branch" d="M50 889H65"/>
+<g class="flag">
+<rect class="tint" x="65" y="874" width="296" height="56" rx="6"/>
+<text class="choice" x="76" y="894">Worth clarifying</text>
+<text class="body" x="76" y="916">The difference remains unexplained.</text>
+</g>
+<path class="branch" d="M50 952H65"/>
+<g class="no">
+<rect class="tint" x="65" y="937" width="296" height="56" rx="6"/>
+<text class="choice" x="76" y="957">Inconsistent</text>
+<text class="body" x="76" y="979">Reviewers confirm a contradiction.</text>
+</g>
+<path class="branch" d="M50 1015H65"/>
+<g class="open">
+<rect class="tint" x="65" y="1000" width="296" height="56" rx="6"/>
+<text class="choice" x="76" y="1020">Uncheckable</text>
+<text class="body" x="76" y="1042">We need more detail or precision.</text>
+</g>
+<text class="body" x="43" y="1088">Flag a paper once. Revisit a claim only</text>
+<text class="body" x="43" y="1108">if the evidence changes its meaning.</text>
+<text class="body" x="43" y="1128">A flag alone carries no penalty.</text>
+<g transform="translate(0 415)">
 <circle cx="21" cy="753" r="5" class="node"/>
 <text class="q" x="43" y="759">Use meta-analyses for context</text>
 <text class="body" x="43" y="782">Compare similar populations and outcomes.</text>
@@ -133,5 +167,6 @@ text{font-family:"Segoe UI",Arial,"Liberation Sans",sans-serif;fill:var(--ink)}.
 <g class="mark" transform="translate(104 1445) scale(0.8)"><path d="M5 5L19 19M19 5L5 19" stroke-width="3.3"/></g>
 <text class="result" x="129" y="1460">Unsupported</text>
 <text class="body" x="58" y="1481">The evidence cannot justify the claim.</text>
+</g>
 </g>
 </svg>

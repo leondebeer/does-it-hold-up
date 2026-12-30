@@ -8,6 +8,7 @@ import re
 from urllib.parse import urlsplit
 
 from check_trace import distinct, need, read, regular_file, text
+import journal_checks
 from paper_pages import ASSETS, brand, footer, tone, uri
 
 
@@ -74,7 +75,7 @@ def reading_list(pending):
                    for r in pending.values()).encode("utf-8")
 
 
-def article(p, number, status, folder, groups, origin):
+def article(p, number, status, folder, groups, origin, checks, flagged):
     pid = p["id"]
     r = p["ref"]
     citation = reference(r)
@@ -91,11 +92,14 @@ def article(p, number, status, folder, groups, origin):
             return h(where)
         return f'<a class="source" href="{pdf}#page={page[1]}" target="_blank" rel="noopener">PDF {h(where)}</a>'
 
-    badge = f'<span class="verify">{FLAG}Worth clarifying</span>' if p["flags"] else ""
+    badge = f'<span class="verify">{FLAG}Worth clarifying</span>' if flagged else ""
     flagclass = " figures" if badge else ""
     qual = " qualified" if status["Qualified"] else ""
     if status:
         score = scores(status)
+        if checks:
+            unit = "check" if len(checks) == 1 else "checks"
+            score += f'<span class="stat-count">{len(checks)} statistical {unit}</span>'
     else:
         qual = " unscored"
         score = f'<span class="verdict unresolved">{h(p["kind"])} · Unscored</span>'
@@ -108,7 +112,7 @@ def article(p, number, status, folder, groups, origin):
     flags = ''.join(f"""<div class="follow"><h3>{h(t['title'])}</h3><p>{h(t['text'])}</p>{source(t['pp'])}</div>""" for t in p['flags'])
     if p['claims']:
         evidence = f"""<p class="sample">{h(p['sample'])}</p>
-        {details}
+        {details}{journal_checks.panel(checks, source)}
         <div class="note"><h3>How the authors qualify the finding</h3><p>{h(p['caveat'])}</p>{source(p['pp'])}</div>
         <div class="note future"><h3>What the authors propose for future research</h3><p>{h(p['future'])}</p>{source(p['future_pp'])}</div>
         <div class="note"><h3>What can be checked in the paper</h3><p>{h(p['check'])}</p>{source(p['where'])}</div>
@@ -183,15 +187,20 @@ def document(papers, reviewed, folder, journal=None):
     coverage = f'<div class="coverage">{scope}</div>' if scope else ""
     entries = []
     totals = Counter()
+    checks = journal_checks.load_checks(folder / "Internal" / "statistics.tsv", papers)
     unscored = focus = 0
     for number, (pid, p) in enumerate(papers.items(), 1):
         need(re.fullmatch(r"P[0-9]+", pid) and pid == p["id"], "Use matching paper IDs such as P001.")
         status = counts(p)
         totals.update(status)
         unscored += not status
-        focus += bool(p["flags"])
+        rows = checks.get(pid, [])
+        kinds = {row["status"] for row in rows}
+        flagged = bool(p["flags"] or kinds & {"Worth clarifying", "Inconsistent"})
+        focus += flagged
         groups = (" firstAuthor" if pid in first else "") + (" highCited" if pid in ranks else "")
-        entries.append(article(p, f"{number:02}", status, folder, groups, origin(pid)))
+        groups += "".join(" stat-" + key for name, key in journal_checks.STATES.items() if name in kinds)
+        entries.append(article(p, f"{number:02}", status, folder, groups, origin(pid), rows, flagged))
 
     def asset(name):
         return (ASSETS / name).read_text(encoding="utf-8")
@@ -237,6 +246,7 @@ Missing files alone carry no penalty. Read the authors’ limitations and propos
 A maroon cross marks the number of unsupported claims. Grey marks open questions or unscored publications.</p>
 <p>Orange flags count papers separately. Differences between tables, figures and text may reflect how each analysis handled missing responses.
 The overview always covers the full collection.</p></details></div>
+{journal_checks.overview(checks)}
 {coverage}
 <nav class="listTools" aria-label="Browse papers"><div class="order"><h2>Papers</h2><span id="found" aria-live="polite"></span></div>
 <div class="tabs"><button data-group="all" aria-pressed="true">All {all_label}</button>{tabs}<button data-group="figures">Worth clarifying ({focus})</button><button data-group="qualified">With qualifications</button><button data-group="unscored">Unscored ({unscored})</button></div>
